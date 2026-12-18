@@ -59,6 +59,11 @@ npm start
 docker compose up --build
 ```
 
+### النشر السحابي بضغطة زر (1-Click Cloud Deploy)
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fahmedmostafa27102002-arch%2Fnuzum-open-source-erp&env=DATABASE_URL,MIGRATION_DATABASE_URL,APP_DB_PASSWORD,JWT_SECRET,CSRF_SECRET,TAX_CREDENTIALS_ENCRYPTION_KEY,FRONTEND_ORIGIN)
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/ahmedmostafa27102002-arch/nuzum-open-source-erp)
+
 ---
 
 ## هيكل المشروع
