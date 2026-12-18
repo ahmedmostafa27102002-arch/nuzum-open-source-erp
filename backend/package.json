@@ -1,0 +1,39 @@
+{
+  "name": "nuzum-erp-backend",
+  "version": "4.0.0",
+  "license": "MIT",
+  "description": "Nuzum Open-Source ERP REST API (Node.js + Express + TypeScript + PostgreSQL RLS)",
+  "main": "dist/server.js",
+  "scripts": {
+    "dev": "node --watch -r ts-node/register src/server.ts",
+    "build": "node ../scripts/compile_ts_build.js && node ../scripts/build_frontend_bundle.js && node -e \"const fs = require('fs'); fs.mkdirSync('public', {recursive: true}); fs.cpSync('../frontend/dist', 'public', {recursive: true});\"",
+    "verify:gate": "node ../scripts/pre_publish_gate.js",
+    "test": "npm run build && node --test tests/api-auth-pipeline.test.js tests/branch-scope.test.js tests/employee-loans-payroll-scheduling.test.js tests/commercial-checks-pdc-lifecycle.test.js tests/fixed-assets-depreciation-engine.test.js tests/manufacturing-bom-costing-engine.test.js tests/recurring-billing-contracts-engine.test.js tests/multi-currency-fx-revaluation-engine.test.js tests/bio-time-attendance-leaves-eosb.test.js tests/van-sales-distribution.test.js tests/b2b-portal-self-service.test.js tests/ai-cashflow-fraud-detection.test.js tests/enterprise-contracting-fabrication-core.test.js tests/statutory-payroll-wps-engine.test.js tests/enterprise-approval-matrix-workflows.test.js tests/advanced-wms-inventory-engine.test.js tests/enterprise-fixed-assets-maintenance.test.js tests/trade-finance-lc-lg-engine.test.js tests/executive-financial-bi-cockpit.test.js tests/partner-payments-runner-safety.test.js tests/first-customer-onboarding-pilot.test.js tests/tax-compliance.test.js tests/frontend-to-backend-inventory-idempotency.test.js tests/tax-sandbox-e2e.test.js tests/saas-payment-gateways.test.js tests/pilot-client-onboarding.test.js tests/multi-device-sync.integration.test.js",
+    "test:integration": "node --test tests/inventory-idempotency-postgres.integration.test.js tests/multi-device-sync.integration.test.js tests/p2p-postgres.integration.test.js tests/partner-payments-postgres.integration.test.js tests/purchasing-orders-hydration.integration.test.js tests/hr-bulk-import-postgres.integration.test.js",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "migrate": "node ../scripts/run_migrations.js --apply",
+    "start": "node dist/server.js"
+  },
+  "dependencies": {
+    "@xmldom/xmldom": "^0.9.12",
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "express-rate-limit": "^7.2.0",
+    "helmet": "^7.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.11.5",
+    "xml-crypto": "^6.4.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.21",
+    "@types/jsonwebtoken": "^9.0.6",
+    "@types/node": "^20.12.7",
+    "@types/pg": "^8.11.5",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.4.5"
+  }
+}

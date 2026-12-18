@@ -1,0 +1,41 @@
+{
+  "name": "nuzum-open-source-erp",
+  "version": "4.0.0",
+  "license": "MIT",
+  "author": "Ahmed Mostafa",
+  "description": "Nuzum Open-Source ERP v4.0 (MIT) - Multi-Company Accounting, Inventory, POS, HR & ZATCA/ETA E-Invoicing",
+  "scripts": {
+    "postinstall": "npm install --prefix backend",
+    "install:all": "npm install --prefix backend && npm ci --prefix frontend",
+    "migrate": "node scripts/run_migrations.js --apply",
+    "migrate:dry": "node scripts/run_migrations.js --dry-run",
+    "migrate:verify-idempotency": "node scripts/verify_migration_idempotency.js",
+    "verify:payroll-budget-live": "node scripts/verify_payroll_budget_live.js",
+    "verify:financial-reconciliation": "node scripts/verify_financial_gl_reconciliation.js",
+    "db:verify-invariants": "node scripts/verify_core_database_invariants.js",
+    "test:http-smoke": "node scripts/http_smoke_test.js",
+    "test:browser": "node scripts/ci_browser_csp_test.js",
+    "test:comprehensive": "node scripts/verify_round6_comprehensive.js",
+    "test:security": "node scripts/test_resolve_client_ip_and_pos_schema.js",
+    "test": "node scripts/test_resolve_client_ip_and_pos_schema.js && node scripts/verify_round6_comprehensive.js && node scripts/ci_browser_csp_test.js",
+    "ci:security": "node scripts/ci_security_gate.js",
+    "build": "npm --prefix backend run typecheck && node scripts/compile_ts_build.js && node scripts/build_frontend_bundle.js",
+    "start": "node backend/dist/server.js",
+    "psql": "node scripts/run_local_pg.js psql",
+    "pg:dump": "node scripts/run_local_pg.js pg_dump"
+  },
+  "dependencies": {
+    "@neon/config": "^1.9.6",
+    "@neon/env": "^1.6.6",
+    "@xmldom/xmldom": "^0.9.12",
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "express-rate-limit": "^7.2.0",
+    "helmet": "^7.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.23.1",
+    "xml-crypto": "^6.4.0",
+    "zod": "^4.6.7"
+  }
+}

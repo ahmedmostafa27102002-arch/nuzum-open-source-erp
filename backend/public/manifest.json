@@ -1,0 +1,21 @@
+{
+  "name": "نُـظُـم Cloud ERP - المنصة السحابية المتكاملة",
+  "short_name": "نُـظُـم ERP",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b1120",
+  "theme_color": "#10b981",
+  "description": "منظومة نُظم ERP السحابية لإدارة الشركات والمحاسبة والمخزون ونقاط البيع والفاتورة الإلكترونية",
+  "icons": [
+    {
+      "src": "/assets/img/nuzum_erp_logo.jpg",
+      "sizes": "192x192 512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}

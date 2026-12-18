@@ -1,0 +1,141 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: nuzum-postgres-svc
+  labels:
+    app: nuzum-postgres
+spec:
+  ports:
+    - port: 5432
+      targetPort: 5432
+  selector:
+    app: nuzum-postgres
+  clusterIP: None
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: nuzum-postgres
+spec:
+  serviceName: "nuzum-postgres-svc"
+  replicas: 1
+  selector:
+    matchLabels:
+      app: nuzum-postgres
+  template:
+    metadata:
+      labels:
+        app: nuzum-postgres
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_DB
+              value: nuzum_cloud_erp
+            - name: POSTGRES_USER
+              value: erp_admin
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: nuzum-erp-secrets
+                  key: POSTGRES_PASSWORD
+          volumeMounts:
+            - name: pgdata
+              mountPath: /var/lib/postgresql/data
+  volumeClaimTemplates:
+    - metadata:
+        name: pgdata
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 20Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nuzum-cloud-erp-backend
+  labels:
+    app: nuzum-cloud-erp
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: nuzum-cloud-erp
+  template:
+    metadata:
+      labels:
+        app: nuzum-cloud-erp
+    spec:
+      containers:
+        - name: erp-api
+          image: nuzum/cloud-erp-backend:v4.0.0
+          ports:
+            - containerPort: 4000
+          readinessProbe:
+            httpGet:
+              path: /api/v1/health/ready
+              port: 4000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /api/v1/health
+              port: 4000
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          envFrom:
+            - secretRef:
+                name: nuzum-erp-secrets
+          env:
+            - name: NODE_ENV
+              value: production
+            - name: AUTO_RUN_MIGRATIONS
+              value: "true"
+            - name: NUZUM_DEMO_SEED
+              value: "false"
+            - name: COOKIE_SECURE
+              value: "true"
+            - name: DATABASE_DIR
+              value: /app/database
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: "2"
+              memory: 2Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nuzum-cloud-erp-api-svc
+spec:
+  selector:
+    app: nuzum-cloud-erp
+  ports:
+    - protocol: TCP
+      port: 4000
+      targetPort: 4000
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: nuzum-cloud-erp-hpa
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: nuzum-cloud-erp-backend
+  minReplicas: 3
+  maxReplicas: 10
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70

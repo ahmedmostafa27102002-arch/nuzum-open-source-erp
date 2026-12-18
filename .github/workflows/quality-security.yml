@@ -1,0 +1,127 @@
+name: Quality and Security Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: nuzum_cloud_erp
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d nuzum_cloud_erp"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install root dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Install backend dependencies
+        run: npm ci --prefix backend
+
+      - name: Security gate
+        run: node scripts/ci_security_gate.js
+
+      - name: Typecheck
+        run: npm run typecheck --prefix backend
+
+      - name: Build
+        run: npm run build
+
+      - name: Apply database migrations
+        env:
+          NODE_ENV: test
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/nuzum_cloud_erp
+          MIGRATION_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/nuzum_cloud_erp
+        run: npm run migrate
+
+      - name: Verify migration idempotency
+        env:
+          NODE_ENV: test
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/nuzum_cloud_erp
+          MIGRATION_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/nuzum_cloud_erp
+        run: npm run migrate:verify-idempotency
+
+      - name: Verify database invariants and tenant isolation
+        env:
+          NODE_ENV: test
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/nuzum_cloud_erp
+          MIGRATION_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/nuzum_cloud_erp
+        run: npm run db:verify-invariants
+
+      - name: Test
+        env:
+          NODE_ENV: test
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/nuzum_cloud_erp
+          MIGRATION_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/nuzum_cloud_erp
+        run: npm test --prefix backend
+
+      - name: PostgreSQL integration tests
+        env:
+          NODE_ENV: test
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/nuzum_cloud_erp
+          MIGRATION_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/nuzum_cloud_erp
+        run: npm run test:integration --prefix backend
+
+      - name: HTTP smoke tests
+        env:
+          NODE_ENV: test
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/nuzum_cloud_erp
+          MIGRATION_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/nuzum_cloud_erp
+          JWT_SECRET: ci-jwt-secret-012345678901234567890123
+          SUPER_ADMIN_SECRET: ci-super-admin-secret-012345678901234567890123
+          PORT: 4100
+        run: |
+          node backend/dist/server.js > /tmp/nuzum-http.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            curl --fail --silent http://127.0.0.1:4100/api/v1/health >/dev/null && break
+            sleep 1
+          done
+          SMOKE_BASE_URL=http://127.0.0.1:4100 npm run test:http-smoke
+
+      - name: Production startup and readiness
+        env:
+          NODE_ENV: production
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/nuzum_cloud_erp
+          MIGRATION_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/nuzum_cloud_erp
+          JWT_SECRET: ci-production-jwt-secret-012345678901234567
+          SUPER_ADMIN_SECRET: ci-production-super-admin-secret-012345678901234567
+          APP_DB_PASSWORD: ci-production-app-db-password-012345678901234567
+          AUTO_RUN_MIGRATIONS: 'true'
+          COOKIE_SECURE: 'true'
+          PORT: 4101
+        run: |
+          node backend/dist/server.js > /tmp/nuzum-production.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            curl --fail --silent http://127.0.0.1:4101/api/v1/health/ready >/dev/null && break
+            sleep 1
+          done
+          SMOKE_BASE_URL=http://127.0.0.1:4101 npm run test:http-smoke

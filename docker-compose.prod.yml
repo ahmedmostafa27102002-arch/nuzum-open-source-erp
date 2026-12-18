@@ -1,0 +1,93 @@
+version: '3.9'
+
+# ==============================================================================
+# Nuzum Cloud ERP v3.5 - Hardened Production VPS Docker Compose Stack (SSL Ready)
+# Usage:
+#   docker compose --env-file .env.production -f docker-compose.prod.yml up -d --build
+# ==============================================================================
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: nuzum_erp_postgres_prod
+    restart: always
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-erp_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env.production}
+      POSTGRES_DB: ${POSTGRES_DB:-nuzum_cloud_erp}
+    # Bind PostgreSQL ONLY to localhost (127.0.0.1) so it is never exposed to the public internet
+    ports:
+      - "127.0.0.1:5432:5432"
+    command:
+      - "postgres"
+      - "-c"
+      - "max_connections=200"
+      - "-c"
+      - "shared_buffers=256MB"
+      - "-c"
+      - "work_mem=8MB"
+    volumes:
+      - postgres_prod_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-erp_admin} -d ${POSTGRES_DB:-nuzum_cloud_erp}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - nuzum_prod_net
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: nuzum_erp_backend_prod
+    restart: always
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+      - .env.production
+    environment:
+      NODE_ENV: production
+      HOST: "0.0.0.0"
+      PORT: 4000
+      DATABASE_URL: postgres://nuzum_app:${APP_DB_PASSWORD:?Set APP_DB_PASSWORD in .env.production}@postgres:5432/${POSTGRES_DB:-nuzum_cloud_erp}
+      MIGRATION_DATABASE_URL: postgres://${POSTGRES_USER:-erp_admin}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-nuzum_cloud_erp}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Set APP_DB_PASSWORD in .env.production}
+      DATABASE_DIR: /app/database
+      AUTO_RUN_MIGRATIONS: "true"
+      NUZUM_DEMO_SEED: "false"
+      COOKIE_SECURE: "true"
+    expose:
+      - "4000"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:4000/api/v1/health/ready || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - nuzum_prod_net
+
+  frontend:
+    image: nginx:1.27-alpine
+    container_name: nuzum_erp_nginx_ssl
+    restart: always
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./frontend/dist:/usr/share/nginx/html:ro
+      - ./nginx/nginx.ssl.conf:/etc/nginx/conf.d/default.conf:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+      - /var/www/certbot:/var/www/certbot:ro
+    networks:
+      - nuzum_prod_net
+
+volumes:
+  postgres_prod_data:
+
+networks:
+  nuzum_prod_net:
+    driver: bridge

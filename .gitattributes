@@ -1,0 +1,9 @@
+# Ensure consistent line endings across all platforms (Windows / Linux / Vercel)
+* text=auto eol=lf
+*.sql text eol=lf
+*.json text eol=lf
+*.ts text eol=lf
+*.js text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+*.md text eol=lf

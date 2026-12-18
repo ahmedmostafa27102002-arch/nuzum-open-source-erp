@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نُظُم (Nuzum Open-Source ERP) - نظام مفتوح المصدر لإدارة الشركات والمحاسبة والمخازن</title>
+  <meta name="description" content="منظومة نُظُم مفتوحة المصدر (MIT) لإدارة الشركات والمحاسبة العامة والمخازن ونقاط البيع والفاتورة الإلكترونية." />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/jpeg" href="/assets/img/nuzum_erp_logo.jpg" />
+  <link rel="apple-touch-icon" href="/assets/img/nuzum_erp_logo.jpg" />
+  <meta name="theme-color" content="#10b981" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="نُظم ERP" />
+  <link rel="stylesheet" href="/assets/css/tailwind.min.css" />
+  <script src="/assets/vendor/chart.umd.min.js"></script>
+  <script src="/assets/vendor/qrcode.min.js"></script>
+  <style>
+    @font-face { font-family: 'NuzumArabic'; src: url('/assets/fonts/NotoSansArabic-Regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
+    @font-face { font-family: 'NuzumArabic'; src: url('/assets/fonts/NotoSansArabic-Bold.ttf') format('truetype'); font-weight: 700; font-display: swap; }
+    @font-face { font-family: 'NuzumInter'; src: url('/assets/fonts/Inter-Regular.otf') format('opentype'); font-weight: 400; font-display: swap; }
+    @font-face { font-family: 'NuzumInter'; src: url('/assets/fonts/Inter-Bold.otf') format('opentype'); font-weight: 700; font-display: swap; }
+    body {
+      font-family: 'NuzumArabic', 'NuzumInter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      overflow-x: hidden;
+      font-variant-numeric: tabular-nums;
+    }
+    .font-mono-code {
+      font-family: 'NuzumInter', 'NuzumArabic', monospace;
+      direction: ltr;
+      unicode-bidi: embed;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    pre.font-mono-code, div.font-mono-code {
+      text-align: left;
+    }
+    table {
+      font-size: 0.8125rem !important; /* 13px commercial standard */
+      font-variant-numeric: tabular-nums;
+    }
+    table th {
+      font-size: 0.78rem !important;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+    table td {
+      font-size: 0.8125rem !important;
+      vertical-align: middle;
+    }
+    /* Dark Mode Commercial Theme */
+    body.dark-mode {
+      background-color: #0b1120 !important;
+      color: #e2e8f0 !important;
+    }
+    body.dark-mode .bg-white {
+      background-color: #111827 !important;
+      color: #f1f5f9 !important;
+      border-color: #1e293b !important;
+    }
+    body.dark-mode .bg-slate-50,
+    body.dark-mode .bg-slate-50\/60,
+    body.dark-mode .bg-slate-50\/50,
+    body.dark-mode .bg-slate-100 {
+      background-color: #1e293b !important;
+      color: #cbd5e1 !important;
+      border-color: #334155 !important;
+    }
+    body.dark-mode .text-slate-900,
+    body.dark-mode .text-slate-800,
+    body.dark-mode .text-slate-700 {
+      color: #f1f5f9 !important;
+    }
+    body.dark-mode .text-slate-600,
+    body.dark-mode .text-slate-500 {
+      color: #94a3b8 !important;
+    }
+    body.dark-mode input,
+    body.dark-mode select,
+    body.dark-mode textarea {
+      background-color: #0f172a !important;
+      color: #f8fafc !important;
+      border-color: #334155 !important;
+    }
+    body.dark-mode .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+    body.dark-mode .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
+      border-color: #1e293b !important;
+    }
+    body.dark-mode .border-slate-200,
+    body.dark-mode .border-slate-200\/90,
+    body.dark-mode .border-slate-100,
+    body.dark-mode .border-slate-300 {
+      border-color: #1e293b !important;
+    }
+    body.dark-mode ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    body.dark-mode ::-webkit-scrollbar-thumb {
+      background: #334155;
+    }
+    .no-scrollbar::-webkit-scrollbar,
+    .scrollbar-none::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar,
+    .scrollbar-none {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .shadow-xs {
+      box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.06);
+    }
+    .backdrop-blur-xs {
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      header, aside, #rbacBanner, #toastContainer, #authPortalOverlay, #globalSearchModal, #sidebarNav, #erpWorkspaceLayout > aside, #erpWorkspaceLayout > div > header {
+        display: none !important;
+      }
+      #erpWorkspaceLayout {
+        display: block !important;
+      }
+      #erpWorkspaceLayout main {
+        display: none !important;
+      }
+      #appModal {
+        position: static !important;
+        inset: auto !important;
+        background: transparent !important;
+        backdrop-filter: none !important;
+        padding: 0 !important;
+        display: block !important;
+      }
+      #appModal > div {
+        box-shadow: none !important;
+        border: none !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        max-height: none !important;
+        overflow: visible !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      #appModal > div > div:first-child {
+        display: none !important;
+      }
+      #modalBody {
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+      #modalBody button, #modalBody .border-t:last-child {
+        display: none !important;
+      }
+      #thermalReceiptPrintArea {
+        max-width: 78mm !important;
+        width: 78mm !important;
+        margin: 0 auto !important;
+        padding: 2mm !important;
+        border: none !important;
+        box-shadow: none !important;
+      }
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .nav-item-active {
+      background: linear-gradient(270deg, rgba(16, 185, 129, 0.2) 0%, rgba(16, 185, 129, 0.04) 100%);
+      color: #34d399;
+      border-right: 3px solid #10b981;
+      font-weight: 700;
+    }
+    body.cloud-auth-required > header,
+    body.cloud-auth-required > #erpWorkspaceLayout {
+      display: none !important;
+    }
+    body.cloud-auth-required #appModalCloseBtn {
+      display: none !important;
+    }
+    #authPortalOverlay {
+      display: none;
+    }
+    body.cloud-auth-required #authPortalOverlay {
+      display: flex !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-100 text-slate-900 cloud-auth-required">
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 max-w-md w-full pointer-events-none px-4"></div>
+
+  <!-- Universal Modal Container -->
+  <div id="appModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 id="modalTitle" class="text-lg font-bold">نافذة النظام</h3>
+        <button id="appModalCloseBtn" type="button" data-action="closeModal()" class="text-slate-400 hover:text-white p-1 rounded-lg transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="modalBody" class="p-6 overflow-y-auto space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- Full-Screen Enterprise Authentication Portal (الدخول محدد من الخارج فقط) -->
+  <div id="authPortalOverlay" class="fixed inset-0 z-50 bg-slate-950 text-white flex items-center justify-center p-4 overflow-y-auto">
+    <!-- Ambient glow effects -->
+    <div class="absolute -top-40 -right-40 w-96 h-96 bg-emerald-600/20 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute -bottom-40 -left-40 w-96 h-96 bg-indigo-600/20 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="max-w-xl w-full bg-slate-900/95 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl relative z-10 space-y-6 backdrop-blur-md">
+      <!-- Portal Brand Header -->
+      <div class="text-center space-y-2">
+        <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl overflow-hidden shadow-xl shadow-emerald-500/20 border border-emerald-400/30 mb-1 bg-slate-950">
+          <img src="/assets/img/nuzum_erp_logo.jpg" alt="نُظم Cloud ERP" class="w-full h-full object-cover" />
+        </div>
+        <h1 class="text-2xl font-black tracking-tight text-white flex items-center justify-center gap-2">
+          <span>نُظُم Cloud ERP</span>
+          <span class="text-xs bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2.5 py-0.5 rounded-full font-bold">v4.0 Enterprise</span>
+        </h1>
+        <p class="text-xs text-slate-400">بوابة الدخول الموحدة — الصلاحيات والشركات والفروع محددة ومقيدة من الخارج فقط</p>
+      </div>
+
+      <!-- Login Form -->
+      <form id="authLoginForm" class="space-y-4">
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="portalCompanyNumber" class="text-xs font-bold text-slate-300 flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+              <span>رقم الشركة (8 أرقام)</span>
+              <span class="text-rose-400">*</span>
+            </label>
+            <button type="button" data-action="fillDemoCompanyNumber()" class="text-xs text-emerald-400 hover:text-emerald-300 font-bold underline transition">
+              تعبئة رقم بيئة العرض (00000001)
+            </button>
+          </div>
+          <input id="portalCompanyNumber" name="companyNumber" type="text" dir="ltr" inputmode="numeric" maxlength="8" placeholder="مثال: 00000001" autocomplete="organization" required
+            class="w-full px-4 py-3 rounded-xl bg-slate-800/90 border border-slate-700 text-white placeholder-slate-500 font-mono text-center tracking-widest text-base font-bold focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500" />
+          <span class="text-xs text-slate-400 mt-1 block">أدخل رقم منشأتك المكوّن من 8 أرقام المعتمد في منصة نُظُم السحابية</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="portalUsername" class="text-xs font-bold text-slate-300 mb-1.5 flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-cyan-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+              <span data-i18n="username">اسم المستخدم أو البريد</span>
+              <span class="text-rose-400">*</span>
+            </label>
+            <input id="portalUsername" name="username" type="text" dir="ltr" autocomplete="username" placeholder="username / email" required
+              class="w-full px-4 py-2.5 rounded-xl bg-slate-800/90 border border-slate-700 text-white placeholder-slate-500 text-xs font-semibold text-left focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label for="portalPassword" class="text-xs font-bold text-slate-300 mb-1.5 flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
+              <span>كلمة المرور</span>
+              <span class="text-rose-400">*</span>
+            </label>
+            <input id="portalPassword" name="password" type="password" dir="ltr" autocomplete="current-password" placeholder="••••••••" required
+              class="w-full px-4 py-2.5 rounded-xl bg-slate-800/90 border border-slate-700 text-white placeholder-slate-500 text-xs font-semibold text-left focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500" />
+          </div>
+        </div>
+
+        <button id="portalLoginBtn" type="submit"
+          class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white font-extrabold text-sm shadow-lg shadow-emerald-950 transition flex items-center justify-center gap-2">
+          <span data-i18n="loginSubtitle">تسجيل الدخول إلى بيئة عملك المعتمدة</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/></svg>
+        </button>
+      </form>
+
+      <!-- Secure Authentication Reassurance Badge -->
+      <div class="p-3 rounded-2xl bg-slate-800/40 border border-slate-800 text-xs text-slate-400 flex flex-wrap items-center justify-between gap-2">
+        <span class="flex items-center gap-1.5 text-emerald-400 font-semibold">
+          <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+          بوابة معتمدة ومشفرة ومحمية بالكامل
+        </span>
+        <span class="text-slate-400 font-semibold text-xs">TLS 1.3 • عزل سحابي كامل لبيانات المنشأة</span>
+      </div>
+
+      <!-- Create New Company Accordion -->
+      <details id="portalRegistrationDetails" class="border-t border-slate-800 pt-4 text-xs">
+        <summary class="cursor-pointer font-extrabold text-indigo-400 hover:text-indigo-300 flex items-center justify-between">
+          <span class="flex items-center gap-2">
+            <svg class="w-4 h-4 text-indigo-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+            <span>أو تأسيس وتسجيل شركة جديدة فوراً (بيئة سحابية معزولة)</span>
+            <span class="text-[10px] bg-indigo-950 text-indigo-300 border border-indigo-800 px-2 py-0.5 rounded-full">توليد رقم آلي 8 أرقام فوراً</span>
+          </span>
+          <span class="text-xs">▼</span>
+        </summary>
+        <div class="space-y-3 mt-3 p-4 bg-slate-800/50 rounded-2xl border border-slate-700/60">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block font-bold text-slate-300 mb-1">الدولة والمنظومة الضريبية *</label>
+              <select id="portalRegCountry" data-change="handlePortalCountryChange(this.value)" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs font-bold">
+                <option value="EG">مصر (ETA - ضريبة 14%)</option>
+                <option value="SA">السعودية (ZATCA - ضريبة 15%)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-300 mb-1">العملة الأساسية للنظام *</label>
+              <select id="portalRegCurrency" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs font-bold">
+                <option value="EGP">جنيه مصري (EGP)</option>
+                <option value="SAR">ريال سعودي (SAR)</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block font-bold text-slate-300 mb-1">اسم الشركة بالعربية *</label>
+              <input id="portalRegNameAr" type="text" placeholder="مثال: شركة الرواد للتجارة" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-300 mb-1">اسم الشركة بالإنجليزية</label>
+              <input id="portalRegNameEn" type="text" dir="ltr" placeholder="Al Rowad Trading LLC" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs text-left" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block font-bold text-slate-300 mb-1">الرقم الضريبي الموحد * <span id="portalRegTaxHint" class="text-slate-400 font-normal text-[11px]">(9 أرقام لمصر)</span></label>
+              <input id="portalRegTax" type="text" dir="ltr" placeholder="مثال: 123-456-789" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono text-xs text-left" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-300 mb-1">رقم السجل التجاري (اختياري)</label>
+              <input id="portalRegCR" type="text" dir="ltr" placeholder="رقم السجل التجاري" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs text-left" />
+            </div>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-300 mb-1">نشاط ومجال عمل المنشأة (تهيئة شجرة الحسابات والقوالب)</label>
+            <select id="portalRegIndustry" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs font-bold">
+              <option value="GENERAL_TRADING">🏬 التجارة العامة والتوزيع ونقاط البيع</option>
+              <option value="MANUFACTURING">⚙️ الصناعة والتشغيل وتكاليف الإنتاج (MRP)</option>
+              <option value="CONTRACTING">🏗️ المقاولات والتوريدات وبضاعة الأمانات</option>
+              <option value="FMCG">🥫 السلع الاستهلاكية والأغذية والأدوية (تتبع الصلاحية)</option>
+              <option value="SERVICES">💼 الخدمات والاستشارات والمهن الحرة</option>
+            </select>
+          </div>
+          <div class="border-t border-slate-700/80 pt-2.5">
+            <span class="font-extrabold text-amber-300 block mb-2">بيانات صاحب الشركة (المالك)</span>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block font-bold text-slate-300 mb-1">اسم صاحب الشركة الكامل *</label>
+                <input id="portalRegOwnerName" type="text" placeholder="الاسم ثلاثي" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-300 mb-1">اسم المستخدم للدخول به *</label>
+                <input id="portalRegOwnerUser" type="text" dir="ltr" placeholder="مثال: owner_ahmed" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs text-left" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-300 mb-1">البريد الإلكتروني الرسمي *</label>
+                <input id="portalRegEmail" type="email" dir="ltr" placeholder="owner@company.com" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs text-left" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-300 mb-1">كلمة المرور * <span class="text-indigo-300 font-normal text-[11px]">(حرف كبير + صغير + رقم + رمز)</span></label>
+                <input id="portalRegPassword" type="password" dir="ltr" minlength="8" placeholder="مثال: Nuzum@2026" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs text-left" />
+              </div>
+            </div>
+          </div>
+          <input id="portalRegActivationCode" type="hidden" value="" />
+          <div class="pt-2 flex justify-end">
+            <button id="portalRegSubmitBtn" type="button" data-action="submitPortalRegistration()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs shadow-sm transition">
+              تأسيس الشركة وتوليد رقم المنشأة (8 أرقام)
+            </button>
+          </div>
+        </div>
+      </details>
+
+      <!-- Open Source License & Author Notice -->
+      <div class="pt-3 text-center border-t border-slate-800 space-y-1">
+        <div class="inline-flex items-center gap-2 text-xs font-bold text-emerald-400">
+          <span>🌿</span>
+          <span>مشروع مفتوح المصدر بالكامل لوجه الله — متاح للجميع مجاناً برخصة MIT</span>
+        </div>
+        <div class="text-[11px] text-slate-400">
+          صاحب المشروع: <span class="text-slate-200 font-bold">م / أحمد مصطفى</span> ·
+          <a href="https://wa.me/201143861773" target="_blank" class="text-emerald-400 hover:text-emerald-300 font-mono">01143861773</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Global SaaS Context & Priority Bar -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-md">
+    <div class="max-w-[1600px] mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand & Mobile Menu Toggle -->
+      <div class="flex items-center gap-3">
+        <button type="button" data-action="toggleMobileSidebar()" class="lg:hidden p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="w-10 h-10 rounded-xl overflow-hidden shadow-lg shadow-emerald-900/40 border border-emerald-500/30 bg-slate-950 shrink-0">
+          <img src="/assets/img/nuzum_erp_logo.jpg" alt="نُظم" class="w-full h-full object-cover" />
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold text-base tracking-wide">نُظُم ERP</span>
+            <span class="text-[11px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full font-semibold">Open Source v4.0 (MIT)</span>
+          </div>
+          <p class="text-xs text-slate-400 hidden sm:block">منظومة مفتوحة المصدر لإدارة الشركات والمحاسبة والمخزون ونقاط البيع</p>
+        </div>
+      </div>
+
+      <!-- Compact Top Controls & Swipeable Action Ribbon -->
+      <div class="flex flex-col md:flex-row items-stretch md:items-center gap-2 w-full lg:w-auto">
+        <!-- Top Primary Single-Line Row on Mobile -->
+        <div class="flex items-center justify-between gap-2 text-xs w-full md:w-auto">
+          <!-- Global Commercial Search Bar (Ctrl+K) -->
+          <div class="flex items-center bg-slate-800/90 border border-slate-700 focus-within:border-emerald-400 rounded-xl px-2.5 py-1.5 gap-1.5 flex-1 md:w-56 transition">
+            <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <input id="globalErpSearchInput" type="text" data-input="handleGlobalTableSearch(this.value)" placeholder="بحث سريع (Ctrl+K)..." class="bg-transparent text-white placeholder-slate-400 text-xs w-full focus:outline-none font-sans" />
+            <select id="priorityFilterSelect" data-change="handlePriorityFilterChange(this.value)" class="hidden">
+              <option value="ALL">ALL</option>
+            </select>
+          </div>
+
+          <!-- Unified Company & Branch Container -->
+          <div class="flex items-center bg-slate-800/90 border border-slate-700/80 rounded-xl px-2.5 py-1.5 gap-1.5 text-xs shrink-0 max-w-[170px] sm:max-w-none">
+            <span class="text-slate-400">🏢</span>
+            <span id="headerCompanyName" class="font-extrabold text-white truncate max-w-[90px] sm:max-w-none">غير مسجل</span>
+            <span id="headerCompanyNumber" class="font-mono text-slate-300 bg-slate-900/90 px-1 py-0.5 rounded text-[10px] font-bold tracking-wider">--------</span>
+            <span class="text-slate-600 hidden sm:inline">|</span>
+            <span class="text-slate-400 hidden sm:inline">📍</span>
+            <span id="headerBranchName" class="font-bold text-slate-200 hidden sm:inline">الفرع الرئيسي</span>
+          </div>
+
+          <!-- Unified User Profile Dropdown Toggle -->
+          <div class="relative shrink-0" id="userMenuDropdownWrapper">
+            <button type="button" data-action="toggleUserMenuDropdown()" class="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700/80 border border-slate-700 rounded-xl px-2.5 py-1.5 transition text-xs">
+              <div class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center justify-center font-bold text-[11px]">
+                👤
+              </div>
+              <div class="text-right hidden xl:block">
+                <div id="headerUserName" class="font-extrabold text-white leading-tight">زائر</div>
+                <div id="headerUserRoleBadge" class="text-[10px] text-slate-400 font-medium leading-tight">بانتظار تسجيل الدخول</div>
+              </div>
+              <svg class="w-3.5 h-3.5 text-slate-400 mr-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+
+            <!-- Dropdown Menu -->
+            <div id="userMenuDropdown" class="hidden absolute left-0 mt-2 w-64 bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl py-2 z-50 text-xs text-slate-200 divide-y divide-slate-800">
+              <div class="px-4 py-2.5">
+                <div class="text-[10px] text-slate-400 font-semibold">المستخدم الحالي والصلاحية</div>
+                <div class="font-extrabold text-white text-xs truncate mt-0.5" id="dropdownUserFull">مستخدم النظام</div>
+              </div>
+
+              <div class="py-1">
+                <button type="button" data-action="openTenantBranchSwitcherModal(); toggleUserMenuDropdown();" class="w-full flex items-center gap-2 px-4 py-2 hover:bg-slate-800 transition text-emerald-300 font-bold text-right">
+                  <span>🏢</span> <span>تبديل الشركة / الفرع (Holding Switcher)</span>
+                </button>
+
+                <button type="button" data-action="openLockFinancialPeriodModal(); toggleUserMenuDropdown();" class="w-full flex items-center gap-2 px-4 py-2 hover:bg-slate-800 transition text-indigo-300 text-right">
+                  <span>🔒</span> <span>إقفال الشهر المالي والرقابة (Audit Trail)</span>
+                </button>
+
+                <a href="/api/v1/b2b-portal/summary" target="_blank" class="flex items-center gap-2 px-4 py-2 hover:bg-slate-800 transition text-cyan-300">
+                  <span>🤝</span> <span>بوابة الموردين والشركاء (B2B Portal)</span>
+                </a>
+
+                <button type="button" id="dropdownCleoBenchmarkBtn" data-action="openCleopatraBenchmarkModal(); toggleUserMenuDropdown();" class="w-full hidden items-center gap-2 px-4 py-2 hover:bg-slate-800 transition text-amber-200 text-right">
+                  <span>⚡</span> <span>محاكي العرض القطاعي المتقدم (RFP Demo)</span>
+                </button>
+
+                <button type="button" data-action="toggleDarkMode(); toggleUserMenuDropdown();" class="w-full flex items-center gap-2 px-4 py-2 hover:bg-slate-800 transition text-slate-300 text-right">
+                  <span>🌙</span> <span>تبديل الوضع الليلي / النهاري</span>
+                </button>
+
+                <button type="button" id="demoResetBtn" data-action="resetDemoSandboxData(); toggleUserMenuDropdown();" class="w-full hidden items-center gap-2 px-4 py-2 hover:bg-slate-800 transition text-amber-300 text-right">
+                  <span>🧹</span> <span>تنظيف وإعادة ضبط الديمو</span>
+                </button>
+
+                <button type="button" id="superAdminPortalBtn" data-action="openSuperAdminPortal(); toggleUserMenuDropdown();" class="w-full hidden items-center gap-2 px-4 py-2 hover:bg-slate-800 transition text-purple-300 text-right">
+                  <span>👑</span> <span>بوابة مالك المنصة</span>
+                </button>
+
+                <button type="button" data-action="logoutCloudSession()" class="w-full flex items-center gap-2 px-4 py-2 hover:bg-rose-950/40 text-rose-300 transition text-right">
+                  <span>🚪</span> <span>تسجيل الخروج الآمن</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Horizontal Swipeable Sub-Ribbon for Action Pills on Mobile / Normal Row on Desktop -->
+        <div class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap py-1 no-scrollbar w-full md:w-auto text-xs shrink-0">
+          <!-- PWA Online/Offline Status Indicator -->
+          <div id="pwaNetworkBadge" class="flex items-center bg-slate-800/80 border border-slate-700 rounded-xl px-2.5 py-1 gap-1.5 text-xs text-emerald-400 font-semibold transition shadow-sm shrink-0" title="حالة الاتصال والتشغيل دون اتصال (Offline-First POS)">
+            <span id="pwaNetworkDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span id="pwaNetworkText">متصل (Online)</span>
+          </div>
+
+          <!-- Open-Source Community Edition Badge -->
+          <button type="button" id="headerTrialBadge" data-action="openLicenseActivationModal()" class="flex items-center bg-emerald-950/70 hover:bg-emerald-900/80 border border-emerald-700/60 rounded-xl px-2.5 py-1 gap-1.5 text-xs text-emerald-300 font-semibold transition shadow-sm shrink-0" title="معلومات النسخة المفتوحة المصدر (MIT)">
+            <span>🌿</span>
+            <span id="headerTrialBadgeText">مفتوح المصدر (MIT)</span>
+          </button>
+
+          <!-- Dark Mode Toggle -->
+          <button type="button" data-action="toggleDarkMode()" id="darkModeToggleBtn" class="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold transition flex items-center justify-center shrink-0" title="تبديل الوضع الليلي">
+            <span id="darkModeIcon">🌙</span>
+          </button>
+          <button type="button" data-action="toggleNuzumLanguage()" id="languageToggleBtn" class="px-2 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold transition text-xs shrink-0" title="تبديل اللغة">
+            EN
+          </button>
+
+          <!-- Enterprise Multi-Tier Approval Center Button -->
+          <button type="button" data-action="openEnterpriseApprovalCenterModal()" class="flex items-center gap-1.5 bg-indigo-900/60 hover:bg-indigo-800/80 text-indigo-200 border border-indigo-700/60 rounded-xl px-2.5 py-1 transition text-xs font-bold shadow-sm shrink-0" title="مركز الاعتمادات والموافقات المالية (DOA)">
+            <span>📋 الاعتمادات المالية</span>
+            <span id="headerApprovalBadge" class="px-1.5 py-0.5 rounded-full bg-indigo-500 text-white font-mono text-[10px] font-black">DOA</span>
+          </button>
+
+          <!-- Advanced WMS & Multi-Bin Warehouses Button -->
+          <button type="button" data-action="openAdvancedWmsModal()" class="flex items-center gap-1.5 bg-amber-900/50 hover:bg-amber-800/70 text-amber-200 border border-amber-700/60 rounded-xl px-2.5 py-1 transition text-xs font-bold shadow-sm shrink-0" title="إدارة المستودعات والأرفف (WMS)">
+            <span>🏭 المستودعات والأرفف</span>
+            <span class="px-1.5 py-0.5 rounded-full bg-amber-500 text-slate-900 font-mono text-[10px] font-black">WMS</span>
+          </button>
+
+          <!-- Enterprise Fixed Assets & Maintenance Hub Button -->
+          <button type="button" data-action="openEnterpriseFixedAssetsModal()" class="flex items-center gap-1.5 bg-cyan-900/50 hover:bg-cyan-800/70 text-cyan-200 border border-cyan-700/60 rounded-xl px-2.5 py-1 transition text-xs font-bold shadow-sm shrink-0" title="إدارة الأصول الثابتة والصيانة (EAM)">
+            <span>🏗️ الأصول والصيانة</span>
+            <span class="px-1.5 py-0.5 rounded-full bg-cyan-500 text-slate-900 font-mono text-[10px] font-black">EAM</span>
+          </button>
+
+          <!-- Trade Finance, LC & Bank Guarantees (LG) Button -->
+          <button type="button" data-action="openTradeFinanceModal()" class="flex items-center gap-1.5 bg-emerald-900/50 hover:bg-emerald-800/70 text-emerald-200 border border-emerald-700/60 rounded-xl px-2.5 py-1 transition text-xs font-bold shadow-sm shrink-0" title="الاعتمادات المستندية وخطابات الضمان (LG/LC)">
+            <span>📑 خطابات الضمان والاعتمادات</span>
+            <span class="px-1.5 py-0.5 rounded-full bg-emerald-500 text-slate-900 font-mono text-[10px] font-black">LG/LC</span>
+          </button>
+
+          <!-- Executive Financial BI Cockpit Button -->
+          <button type="button" data-action="openExecutiveBiCockpitModal()" class="flex items-center gap-1.5 bg-purple-900/50 hover:bg-purple-800/70 text-purple-200 border border-purple-700/60 rounded-xl px-2.5 py-1 transition text-xs font-bold shadow-sm shrink-0" title="ذكاء الأعمال المالي CFO BI">
+            <span>📊 ذكاء الأعمال المالي</span>
+            <span class="px-1.5 py-0.5 rounded-full bg-purple-400 text-slate-950 font-mono text-[10px] font-black">CFO BI</span>
+          </button>
+
+          <!-- Sector Benchmark Live Demo Button (Hidden for real SaaS tenants; shown only for Demo Company 00000001) -->
+          <button type="button" id="headerCleoBenchmarkBtn" data-action="openCleopatraBenchmarkModal()" class="hidden items-center gap-1.5 bg-amber-900/50 hover:bg-amber-800/70 text-amber-200 border border-amber-600/60 rounded-xl px-2.5 py-1 transition text-xs font-bold shadow-sm shrink-0" title="مختبر محاكاة العرض القطاعي المتقدم">
+            <span>⚡ محاكي القطاعات</span>
+            <span class="px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-950 font-mono text-[10px] font-black">DEMO</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace Layout -->
+  <div id="erpWorkspaceLayout" class="flex-1 flex max-w-[1600px] w-full mx-auto relative">
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebarNav" class="w-72 bg-slate-900 text-slate-300 shrink-0 border-l border-slate-800 flex flex-col justify-between hidden lg:flex z-20">
+      <div class="p-3 space-y-1 overflow-y-auto">
+        <div class="px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center justify-between">
+          <span>إدارات النظام التجاري</span>
+          <span id="activeRoleBadge" class="bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded text-[10px]">مدير النظام</span>
+        </div>
+
+        <div id="sidebarButtonsContainer" class="space-y-1"></div>
+      </div>
+
+      <!-- Bottom Quick Status Card -->
+      <div class="p-3 m-3 rounded-xl bg-slate-800/80 border border-slate-700/80 text-xs space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400">حالة الخادم السحابي</span>
+          <span class="flex items-center gap-1 text-emerald-400 font-bold">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> متصل
+          </span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400">توازن الأستاذ العام</span>
+          <span id="sidebarLedgerStatus" class="text-emerald-300 font-semibold">متوازن</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400">الربط الحكومي</span>
+          <span id="sidebarGovBadge" class="text-sky-300 font-semibold">مصر ETA (بيئة تجريبية Sandbox)</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Viewport -->
+    <main class="flex-1 min-w-0 p-4 sm:p-6 space-y-6 overflow-x-hidden">
+
+      <!-- Commercial Workspace Breadcrumb & Quick-Action Bar -->
+      <div id="rbacBanner" class="bg-white border border-slate-200 rounded-2xl px-4 py-3 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div id="rbacIconBox" class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-sm">
+            ✓
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="activeModuleBreadcrumb" class="text-xs font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-lg">الرئيسية وذكاء الأعمال / لوحة التحكم</span>
+              <span id="rbacBannerTitle" class="font-bold text-xs text-slate-700">مدير النظام</span>
+              <span id="rbacPermissionPills" class="hidden md:flex flex-wrap gap-1"></span>
+            </div>
+            <p id="rbacBannerDesc" class="text-xs text-slate-500 mt-0.5">جميع القيود والأرصدة المالية محفوظة تلقائياً ومتوازنة مع ميزان المراجعة.</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" data-action="switchTab('sales')" class="px-3.5 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-extrabold flex items-center gap-1 transition shadow-sm">
+            <span>+ فاتورة مبيعات</span>
+          </button>
+          <button type="button" data-action="switchTab('accounting')" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+            + قيد يومية
+          </button>
+          <button type="button" data-action="switchTab('partners')" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-bold transition">
+            + سند قبض / صرف
+          </button>
+          <button type="button" data-action="switchTab('consolidation_wht_notif')" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition">
+            نموذج 41 والقوائم الموحدة
+          </button>
+          <button type="button" data-action="switchTab('audit')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+            سجل الرقابة (<span id="auditCountBadge">0</span>)
+          </button>
+        </div>
+      </div>
+
+      <!-- Global Table Filter & Search Status Bar (shown when searching) -->
+      <div id="globalSearchStatusBar" class="hidden bg-emerald-950 text-white rounded-xl px-4 py-2.5 text-xs flex items-center justify-between">
+        <span id="globalSearchStatusText">نتائج البحث المباشر في الجداول...</span>
+        <button type="button" data-action="clearGlobalTableSearch()" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold">إلغاء البحث ✕</button>
+      </div>
+
+      <!-- Dynamic View Container -->
+      <div id="viewContainer" class="space-y-6"></div>
+
+    </main>
+  </div>
+
+    <!-- Nuzum Cloud ERP Core Platform Engine -->
+  <script src="/app.js"></script>
+  <script>
+    // PWA Service Worker Registration & Online/Offline Monitor
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').then((reg) => {
+          console.log('[PWA] Service Worker registered with scope:', reg.scope);
+        }).catch((err) => {
+          console.warn('[PWA] Service Worker registration failed:', err);
+        });
+      });
+    }
+
+    function updateNetworkStatus() {
+      const isOnline = navigator.onLine;
+      const dot = document.getElementById('pwaNetworkDot');
+      const text = document.getElementById('pwaNetworkText');
+      const badge = document.getElementById('pwaNetworkBadge');
+      if (!badge || !dot || !text) return;
+      if (isOnline) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+        text.textContent = 'متصل (Online)';
+        badge.className = 'flex items-center bg-slate-800/80 border border-emerald-500/40 rounded-xl px-2.5 py-1 gap-1.5 text-xs text-emerald-400 font-semibold transition shadow-sm shrink-0';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        text.textContent = 'أوفلاين (كاشير محلي)';
+        badge.className = 'flex items-center bg-amber-950/80 border border-amber-500/60 rounded-xl px-2.5 py-1 gap-1.5 text-xs text-amber-300 font-semibold transition shadow-sm shrink-0';
+      }
+    }
+    window.addEventListener('online', updateNetworkStatus);
+    window.addEventListener('offline', updateNetworkStatus);
+    document.addEventListener('DOMContentLoaded', updateNetworkStatus);
+  </script>
+</body>
+</html>

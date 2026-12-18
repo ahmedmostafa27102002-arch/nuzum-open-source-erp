@@ -1,0 +1,200 @@
+{
+  "info": {
+    "name": "Nuzum Cloud ERP Enterprise API Collection (v3.4 - Complete 32-Module Suite)",
+    "description": "Complete Postman collection for Nuzum Cloud ERP v3.4 covering Auth/CSRF, Balanced Double-Entry Ledger, Journal Reversal, Sub-ledger Reconciliation, IAS 7 Cash Flow, AR/AP Aging, Form 10/41 Tax Return, Official Egyptian ETA v1.0 & Saudi ZATCA Phase 2, Multi-Stage BOM Backflushing, Offline PWA Batch Replay, HMAC-SHA256 Webhooks, and System Telemetry/Migrations.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:4000/api/v1" },
+    { "key": "csrfToken", "value": "replace-with-csrf-token-from-login" }
+  ],
+  "item": [
+    {
+      "name": "1. Auth & SaaS Onboarding",
+      "item": [
+        {
+          "name": "1.1 Login (HttpOnly Cookie + CSRF Token)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"admin\", \"password\": \"Admin@123\"}"
+            }
+          }
+        },
+        {
+          "name": "1.2 Register New SaaS Tenant Company",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"companyNameAr\": \"شركة المستقبل للصناعات المتطورة ش.م.م\", \"taxRegistrationNumber\": \"510992881\", \"adminUsername\": \"ceo_future\", \"adminPassword\": \"Future@2026\"}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Double-Entry Accounting, Reversal & Reconciliation",
+      "item": [
+        {
+          "name": "2.1 Post Balanced Journal Entry (Debit = Credit)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-CSRF-Token", "value": "{{csrfToken}}" }
+            ],
+            "url": "{{baseUrl}}/accounting/journal-entries",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"description\": \"قيد إثبات دفعة مقدمة من عميل\", \"lines\": [{\"accountCode\": \"1102\", \"debit\": 25000, \"credit\": 0}, {\"accountCode\": \"1103\", \"debit\": 0, \"credit\": 25000}]}"
+            }
+          }
+        },
+        {
+          "name": "2.2 Reverse Posted Journal Entry (Immutable Reversal)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-CSRF-Token", "value": "{{csrfToken}}" }
+            ],
+            "url": "{{baseUrl}}/accounting/journal-entries/00000000-0000-0000-0000-000000000500/reverse",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"reason\": \"تصحيح توجيه محاسبي وفق معايير المراجعة\"}"
+            }
+          }
+        },
+        {
+          "name": "2.3 Sub-ledger vs General Ledger Live Reconciliation",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/accounting/reconcile-subledgers"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Executive Reports, IAS 7 Cash Flow, AR/AP Aging & Form 10/41 Tax Return",
+      "item": [
+        {
+          "name": "3.1 Get Full Financial Statements + IAS 7 Cash Flow + Aging + Tax Return",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reports/financial-statements?fromDate=2026-01-01&toDate=2026-12-31"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Official E-Invoicing (Egyptian ETA v1.0 & Saudi ZATCA Phase 2) + AI Copilot",
+      "item": [
+        {
+          "name": "4.1 Submit Invoices to Egyptian ETA Portal & USB Token Signer Bridge",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-CSRF-Token", "value": "{{csrfToken}}" }
+            ],
+            "url": "{{baseUrl}}/einvoice/submit",
+            "body": { "mode": "raw", "raw": "{}" }
+          }
+        },
+        {
+          "name": "4.2 Ask Context-Aware Financial AI Copilot",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-CSRF-Token", "value": "{{csrfToken}}" }
+            ],
+            "url": "{{baseUrl}}/ai/copilot",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"question\": \"ما هو موقف السيولة وصافي ضريبة القيمة المضافة والخصم والتحصيل المستحقة ومطابقة الأستاذ المساعد؟\"}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Manufacturing Multi-Stage BOM Backflushing & Scrap Accounting",
+      "item": [
+        {
+          "name": "5.1 Complete Work Order with Raw Material Backflushing & Scrap",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-CSRF-Token", "value": "{{csrfToken}}" }
+            ],
+            "url": "{{baseUrl}}/manufacturing/work-orders/complete",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"workOrderCode\": \"WO-2026-99\", \"qtyProduced\": 10, \"scrapQty\": 1, \"unitCost\": 4500, \"routingStage\": \"STAGE_FINAL_ASSEMBLY_QC\"}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Offline PWA Batch Replay & HMAC-SHA256 Webhooks",
+      "item": [
+        {
+          "name": "6.1 Replay Offline PWA POS & Inventory Transactions Batch",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-CSRF-Token", "value": "{{csrfToken}}" }
+            ],
+            "url": "{{baseUrl}}/pwa/sync-offline",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"deviceId\": \"POS-TABLET-CAIRO-01\", \"transactions\": [{\"offlineId\": \"OFF-TX-9001\", \"type\": \"POS_SALE\", \"netAmount\": 5000, \"vatRate\": 14, \"qty\": 1}]}"
+            }
+          }
+        },
+        {
+          "name": "6.2 External Payment Gateway Webhook (HMAC-SHA256 Verified)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Idempotency-Key", "value": "WH-PAYMOB-2026-001" }
+            ],
+            "url": "{{baseUrl}}/webhooks/external",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"provider\": \"PAYMOB\", \"eventType\": \"PAYMENT_CAPTURED\", \"amount\": 15000}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. System Health, Observability Telemetry & SQL Migrations",
+      "item": [
+        {
+          "name": "7.1 Get System Health",
+          "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+        },
+        {
+          "name": "7.2 Get Runtime Telemetry & Cache/Pool Metrics",
+          "request": { "method": "GET", "url": "{{baseUrl}}/system/metrics" }
+        },
+        {
+          "name": "7.3 Get SQL Migrations Status & SHA-256 Checksums",
+          "request": { "method": "GET", "url": "{{baseUrl}}/system/migrations" }
+        }
+      ]
+    }
+  ]
+}

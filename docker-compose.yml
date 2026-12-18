@@ -1,0 +1,171 @@
+# ==============================================================================
+# Nuzum Cloud ERP v4.0 — Docker Compose للتسليم النهائي
+#
+# التشغيل المحلي / التسليم:
+#   1) copy .env.example .env   ثم غيّر JWT_SECRET وكلمات المرور قبل أي بيئة حقيقية
+#   2) docker compose up -d --build
+#   3) الواجهة: http://localhost:8080
+#      الـ API عبر Nginx: http://localhost:8080/api/v1/health
+#
+# إنتاج مع HTTPS (Let's Encrypt):
+#   docker compose --env-file .env.production --profile ssl up -d --build
+# ==============================================================================
+
+name: nuzum-cloud-erp
+
+x-backend-env: &backend-env
+  NODE_ENV: development
+  NUZUM_ENABLE_DEV_FALLBACKS: ${NUZUM_ENABLE_DEV_FALLBACKS:-false}
+  PORT: "4000"
+  DATABASE_URL: postgres://${APP_DB_USER:-nuzum_app}:${APP_DB_PASSWORD:?Set APP_DB_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-nuzum_cloud_erp}
+  MIGRATION_DATABASE_URL: postgres://${POSTGRES_USER:-erp_admin}:${POSTGRES_PASSWORD:-erp_secure_password_2026}@postgres:5432/${POSTGRES_DB:-nuzum_cloud_erp}
+  DATABASE_DIR: /database
+  JWT_SECRET: ${JWT_SECRET:-nuzum_local_jwt_secret_key_change_me_32chars}
+  FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:8080,http://127.0.0.1:8080}
+  COOKIE_SECURE: ${COOKIE_SECURE:-false}
+  # initdb ينفّذ ملفات database/01–12 عند أول إنشاء للـ volume؛ لا تعِد تشغيلها من الـ API
+  AUTO_RUN_MIGRATIONS: ${AUTO_RUN_MIGRATIONS:-false}
+  DB_POOL_MAX: ${DB_POOL_MAX:-25}
+  MOYASAR_WEBHOOK_SECRET: ${MOYASAR_WEBHOOK_SECRET:-}
+  STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+  PAYMOB_HMAC_SECRET: ${PAYMOB_HMAC_SECRET:-}
+  WEBHOOK_HMAC_SECRET: ${WEBHOOK_HMAC_SECRET:-}
+  WEBHOOK_ENFORCE_HMAC: ${WEBHOOK_ENFORCE_HMAC:-true}
+  LICENSE_PRIVATE_KEY_PEM: ${LICENSE_PRIVATE_KEY_PEM:-}
+  LICENSE_PUBLIC_KEY_PEM: ${LICENSE_PUBLIC_KEY_PEM:-}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: nuzum_erp_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-erp_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-erp_secure_password_2026}
+      POSTGRES_DB: ${POSTGRES_DB:-nuzum_cloud_erp}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Set APP_DB_PASSWORD in .env}
+    command:
+      - postgres
+      - -c
+      - max_connections=200
+      - -c
+      - shared_buffers=256MB
+      - -c
+      - work_mem=16MB
+      - -c
+      - maintenance_work_mem=128MB
+      - -c
+      - effective_cache_size=768MB
+      - -c
+      - random_page_cost=1.1
+    ports:
+      - "127.0.0.1:5435:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-erp_admin} -d ${POSTGRES_DB:-nuzum_cloud_erp}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database/00_create_app_role.sh:/docker-entrypoint-initdb.d/00_create_app_role.sh:ro
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./database/02_seed.sql:/docker-entrypoint-initdb.d/02_seed.sql:ro
+      - ./database/03_manufacturing_cost_centers.sql:/docker-entrypoint-initdb.d/03_manufacturing_cost_centers.sql:ro
+      - ./database/04_crm_logistics_quality.sql:/docker-entrypoint-initdb.d/04_crm_logistics_quality.sql:ro
+      - ./database/05_multicurrency_rfq_closing.sql:/docker-entrypoint-initdb.d/05_multicurrency_rfq_closing.sql:ro
+      - ./database/06_wms_bank_recon_dms.sql:/docker-entrypoint-initdb.d/06_wms_bank_recon_dms.sql:ro
+      - ./database/07_fpa_recurring_bi.sql:/docker-entrypoint-initdb.d/07_fpa_recurring_bi.sql:ro
+      - ./database/08_loans_lc_grc.sql:/docker-entrypoint-initdb.d/08_loans_lc_grc.sql:ro
+      - ./database/09_consolidation_wht_notifications.sql:/docker-entrypoint-initdb.d/09_consolidation_wht_notifications.sql:ro
+      - ./database/10_accruals_eosb_3waymatch.sql:/docker-entrypoint-initdb.d/10_accruals_eosb_3waymatch.sql:ro
+      - ./database/11_esg_legal_loyalty_fsm_invest_golive.sql:/docker-entrypoint-initdb.d/11_esg_legal_loyalty_fsm_invest_golive.sql:ro
+      - ./database/12_daftra_saas_parity_and_rls.sql:/docker-entrypoint-initdb.d/12_daftra_saas_parity_and_rls.sql:ro
+      - ./database/13_disable_shared_demo_accounts.sql:/docker-entrypoint-initdb.d/13_disable_shared_demo_accounts.sql:ro
+      - ./database/14_sales_withholding_tax_receivable.sql:/docker-entrypoint-initdb.d/14_sales_withholding_tax_receivable.sql:ro
+      - ./database/15_partner_payment_allocations.sql:/docker-entrypoint-initdb.d/15_partner_payment_allocations.sql:ro
+      - ./database/16_manual_journal_approvals.sql:/docker-entrypoint-initdb.d/16_manual_journal_approvals.sql:ro
+      - ./database/17_sales_invoice_idempotency.sql:/docker-entrypoint-initdb.d/17_sales_invoice_idempotency.sql:ro
+      - ./database/18_purchase_receipt_matching.sql:/docker-entrypoint-initdb.d/18_purchase_receipt_matching.sql:ro
+    networks:
+      - nuzum_net
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    image: nuzum-erp-backend:4.0.0
+    container_name: nuzum_erp_api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      <<: *backend-env
+    volumes:
+      - ./database:/database:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:4000/api/v1/health/ready || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 8
+      start_period: 20s
+    ports:
+      - "127.0.0.1:4000:4000"
+    networks:
+      - nuzum_net
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  frontend:
+    image: nginx:1.27-alpine
+    container_name: nuzum_erp_web
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "8080:80"
+    volumes:
+      - ./frontend/dist:/usr/share/nginx/html:ro
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - certbot_www:/var/www/certbot:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - nuzum_net
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  certbot:
+    image: certbot/certbot:latest
+    container_name: nuzum_erp_certbot
+    profiles: ["ssl"]
+    volumes:
+      - certbot_www:/var/www/certbot
+      - certbot_conf:/etc/letsencrypt
+    entrypoint: "/bin/sh -c 'trap exit TERM; while :; do certbot renew --webroot -w /var/www/certbot --quiet; sleep 12h & wait $${!}; done;'"
+    networks:
+      - nuzum_net
+
+volumes:
+  pgdata:
+  certbot_www:
+  certbot_conf:
+
+networks:
+  nuzum_net:
+    driver: bridge

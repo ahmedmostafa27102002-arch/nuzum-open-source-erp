@@ -1,0 +1,32 @@
+{
+  "files.watcherExclude": {
+    "**/.git/**": true,
+    "**/.git/objects/**": true,
+    "**/.git/subtree-cache/**": true,
+    "**/node_modules/**": true,
+    "**/dist/**": true,
+    "**/backend/dist/**": true,
+    "**/frontend/dist/**": true,
+    "**/public/**": true,
+    "**/backend/public/**": true,
+    "**/.gemini/**": true,
+    "**/backups/**": true,
+    "**/erp_e2e_results/**": true,
+    "**/docs/**": true
+  },
+  "search.exclude": {
+    "**/node_modules": true,
+    "**/dist": true,
+    "**/public": true,
+    "**/.git": true,
+    "**/backups": true,
+    "**/erp_e2e_results": true
+  },
+  "files.exclude": {
+    "**/.git": true,
+    "**/.DS_Store": true
+  },
+  "typescript.tsserver.maxTsServerMemory": 2048,
+  "typescript.tsserver.experimental.enableProjectDiagnostics": false,
+  "typescript.disableAutomaticTypeAcquisition": true
+}
