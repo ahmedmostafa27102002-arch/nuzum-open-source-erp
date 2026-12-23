@@ -55,6 +55,8 @@
     "53_fix_trade_finance_rls_and_van_subledger.sql",
     "54_strict_login_company_number.sql",
     "55_van_loading_order_idempotency.sql",
+    "56_performance_indexes.sql",
+    "57_server_side_financial_period_locking.sql",
     "58_fleet_and_driver_logistics_module.sql",
     "59_fleet_fuel_idempotency.sql",
     "60_fleet_archival_soft_delete.sql",

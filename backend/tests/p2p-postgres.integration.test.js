@@ -111,7 +111,7 @@ test('P2P Integration Scenario 1: Purchase Order Creation, Maker-Checker Enforce
     user: mockUser({ userId: userMakerId, roleCode: 'ADMIN' }),
     body: {
       orderNumber,
-      orderDate: '2026-10-23',
+      orderDate: '2026-11-23',
       branchId: testBranchCairoId,
       supplierId: testSupplierId,
       idempotencyKey,
@@ -205,7 +205,7 @@ test('P2P Integration Scenario 2: Partial & Full Goods Receipt, Weighted-Average
     user: mockUser({ userId: userMakerId }),
     body: {
       orderNumber,
-      orderDate: '2026-10-23',
+      orderDate: '2026-11-23',
       branchId: testBranchCairoId,
       supplierId: testSupplierId,
       idempotencyKey: `idemp-po-${orderNumber}`,
@@ -352,7 +352,7 @@ test('P2P Integration Scenario 3: Supplier Invoice 3-Way Match Submission, Indep
     user: mockUser({ userId: userMakerId }),
     body: {
       orderNumber,
-      orderDate: '2026-10-23',
+      orderDate: '2026-11-23',
       branchId: testBranchCairoId,
       supplierId: testSupplierId,
       idempotencyKey: `idemp-po-${orderNumber}`,
@@ -393,7 +393,7 @@ test('P2P Integration Scenario 3: Supplier Invoice 3-Way Match Submission, Indep
     params: { receiptId },
     body: {
       invoiceNumber: supplierInvoiceNumber,
-      invoiceDate: '2026-10-23',
+      invoiceDate: '2026-11-23',
       documentReference: 'TAX-INVOICE-REF-99881',
       documentSha256,
       subtotal: 100000.00,
@@ -525,7 +525,7 @@ test('P2P Integration Scenario 4: Supplier Payment Disbursement, Allocation, and
     user: mockUser({ userId: userMakerId }),
     body: {
       orderNumber,
-      orderDate: '2026-10-23',
+      orderDate: '2026-11-23',
       branchId: testBranchCairoId,
       supplierId: testSupplierId,
       idempotencyKey: `idemp-po-${orderNumber}`,
@@ -555,7 +555,7 @@ test('P2P Integration Scenario 4: Supplier Payment Disbursement, Allocation, and
     params: { receiptId },
     body: {
       invoiceNumber,
-      invoiceDate: '2026-10-23',
+      invoiceDate: '2026-11-23',
       documentReference: 'TAX-REF-PAY-01',
       documentSha256: crypto.createHash('sha256').update(`DOC-${invoiceNumber}`).digest('hex'),
       subtotal: 40000.00,
@@ -586,7 +586,7 @@ test('P2P Integration Scenario 4: Supplier Payment Disbursement, Allocation, and
       branchId: testBranchCairoId,
       amount: 20000.00,
       cashAccountCode: '1102',
-      paymentDate: '2026-10-23',
+      paymentDate: '2026-11-23',
       idempotencyKey: pay1Key,
       referenceNumber: 'PAY-PARTIAL-20K',
       note: 'سداد دفعة أولى من فاتورة الشراء',
@@ -618,7 +618,7 @@ test('P2P Integration Scenario 4: Supplier Payment Disbursement, Allocation, and
       branchId: testBranchCairoId,
       amount: 25600.00,
       cashAccountCode: '1102',
-      paymentDate: '2026-10-23',
+      paymentDate: '2026-11-23',
       idempotencyKey: pay2Key,
       referenceNumber: 'PAY-FINAL-25.6K',
       note: 'سداد الدفعة الختامية لفاتورة الشراء',
@@ -682,7 +682,7 @@ test('P2P Integration Scenario 5: Inventory Integrity (Zero Double-Counting of S
     user: mockUser({ userId: userMakerId }),
     body: {
       orderNumber,
-      orderDate: '2026-10-23',
+      orderDate: '2026-11-23',
       branchId: testBranchCairoId,
       supplierId: testSupplierId,
       idempotencyKey: `idemp-po-${orderNumber}`,
@@ -721,7 +721,7 @@ test('P2P Integration Scenario 5: Inventory Integrity (Zero Double-Counting of S
     params: { receiptId },
     body: {
       invoiceNumber,
-      invoiceDate: '2026-10-23',
+      invoiceDate: '2026-11-23',
       documentReference: 'TAX-REF-INTEG-01',
       documentSha256: crypto.createHash('sha256').update(`DOC-${invoiceNumber}`).digest('hex'),
       subtotal: 60000.00,
@@ -763,7 +763,7 @@ test('P2P Integration Scenario 5: Inventory Integrity (Zero Double-Counting of S
       branchId: testBranchCairoId,
       amount: 68400.00,
       cashAccountCode: '1102',
-      paymentDate: '2026-10-23',
+      paymentDate: '2026-11-23',
       idempotencyKey: `idemp-pay-${invoiceNumber}`,
       referenceNumber: 'PAY-INTEG-FULL',
       note: 'سداد كامل لفاتورة التحقق من المخزون',
@@ -805,7 +805,7 @@ test('P2P Integration Scenario 6: Security, Branch Isolation, Idempotency & Tran
     user: mockUser({ userId: userMakerId }),
     body: {
       orderNumber,
-      orderDate: '2026-10-23',
+      orderDate: '2026-11-23',
       branchId: testBranchCairoId,
       supplierId: testSupplierId,
       idempotencyKey: `idemp-po-${orderNumber}`,
@@ -850,7 +850,7 @@ test('P2P Integration Scenario 6: Security, Branch Isolation, Idempotency & Tran
     params: { receiptId },
     body: {
       invoiceNumber: `SINV-ALEX-${Date.now().toString(36).toUpperCase()}`,
-      invoiceDate: '2026-10-23',
+      invoiceDate: '2026-11-23',
       documentReference: 'TAX-ALEX-REF',
       documentSha256: crypto.createHash('sha256').update('ALEX').digest('hex'),
       subtotal: 20000.00,
@@ -871,7 +871,7 @@ test('P2P Integration Scenario 6: Security, Branch Isolation, Idempotency & Tran
     user: mockUser({ userId: userMakerId }),
     body: {
       orderNumber,
-      orderDate: '2026-10-23',
+      orderDate: '2026-11-23',
       branchId: testBranchCairoId,
       supplierId: testSupplierId,
       idempotencyKey: `idemp-po-${orderNumber}`,
@@ -890,7 +890,7 @@ test('P2P Integration Scenario 6: Security, Branch Isolation, Idempotency & Tran
     user: mockUser({ userId: userMakerId }),
     body: {
       orderNumber,
-      orderDate: '2026-10-23',
+      orderDate: '2026-11-23',
       branchId: testBranchCairoId,
       supplierId: testSupplierId,
       idempotencyKey: `idemp-po-${orderNumber}`,

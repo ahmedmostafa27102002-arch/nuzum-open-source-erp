@@ -93,7 +93,7 @@ test('Purchasing Orders Hydration: listPurchaseOrders executes without SQL 42803
     user: mockUser({ userId: userMakerId }),
     body: {
       orderNumber,
-      orderDate: '2026-10-24',
+      orderDate: '2026-11-24',
       branchId: testBranchCairoId,
       supplierId: supplierRow.id,
       idempotencyKey,
@@ -147,7 +147,7 @@ test('Purchasing Orders Hydration: listPurchaseOrders executes without SQL 42803
     params: { receiptId },
     body: {
       invoiceNumber: `INV-${orderNumber}`,
-      invoiceDate: '2026-10-24',
+      invoiceDate: '2026-11-24',
       idempotencyKey: `idemp-match-${orderNumber}`,
       documentReference: 'ARCHIVE-REF-12345',
       documentSha256: 'a'.repeat(64),

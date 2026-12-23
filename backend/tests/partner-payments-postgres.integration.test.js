@@ -85,7 +85,7 @@ test('PostgreSQL Integration: Customer receipt with partial invoice allocation a
     `INSERT INTO invoices
      (id, company_id, branch_id, partner_id, invoice_number, invoice_type, eta_document_type,
       invoice_date, total_sales_amount, subtotal, tax_amount, total_amount, payment_status, einvoice_status)
-     VALUES ($1, $2, $3, $4, $5, 'SALES', 'I', '2026-10-23', 1000.00, 1000.00, 0.00, 1000.00, 'CREDIT', 'VALID')`,
+     VALUES ($1, $2, $3, $4, $5, 'SALES', 'I', '2026-11-23', 1000.00, 1000.00, 0.00, 1000.00, 'CREDIT', 'VALID')`,
     [invoiceId, testCompanyId, testBranchId, testCustomerId, invoiceNumber]
   );
 
@@ -96,7 +96,7 @@ test('PostgreSQL Integration: Customer receipt with partial invoice allocation a
       branchId: testBranchId,
       amount: 400.00,
       cashAccountCode: '1101',
-      paymentDate: '2026-10-23',
+      paymentDate: '2026-11-23',
       idempotencyKey: `idemp-part-${invoiceId}`,
       referenceNumber: 'REF-PARTIAL-400',
       note: 'دفعة جزئية تجريبية',
@@ -158,7 +158,7 @@ test('PostgreSQL Integration: Full invoice settlement and correct PARTIAL versus
     `INSERT INTO invoices
      (id, company_id, branch_id, partner_id, invoice_number, invoice_type, eta_document_type,
       invoice_date, total_sales_amount, subtotal, tax_amount, total_amount, payment_status, einvoice_status)
-     VALUES ($1, $2, $3, $4, $5, 'SALES', 'I', '2026-10-23', 500.00, 500.00, 0.00, 500.00, 'CREDIT', 'VALID')`,
+     VALUES ($1, $2, $3, $4, $5, 'SALES', 'I', '2026-11-23', 500.00, 500.00, 0.00, 500.00, 'CREDIT', 'VALID')`,
     [invoiceId, testCompanyId, testBranchId, testCustomerId, invoiceNumber]
   );
 
@@ -170,7 +170,7 @@ test('PostgreSQL Integration: Full invoice settlement and correct PARTIAL versus
       branchId: testBranchId,
       amount: 200.00,
       cashAccountCode: '1101',
-      paymentDate: '2026-10-23',
+      paymentDate: '2026-11-23',
       idempotencyKey: `idemp-full-step1-${invoiceId}`,
       allocations: [{ invoiceId, amount: 200.00 }]
     }
@@ -190,7 +190,7 @@ test('PostgreSQL Integration: Full invoice settlement and correct PARTIAL versus
       branchId: testBranchId,
       amount: 300.00,
       cashAccountCode: '1102',
-      paymentDate: '2026-10-23',
+      paymentDate: '2026-11-23',
       idempotencyKey: `idemp-full-step2-${invoiceId}`,
       allocations: [{ invoiceId, amount: 300.00 }]
     }
@@ -210,7 +210,7 @@ test('PostgreSQL Integration: Full invoice settlement and correct PARTIAL versus
       branchId: testBranchId,
       amount: 50.00,
       cashAccountCode: '1101',
-      paymentDate: '2026-10-23',
+      paymentDate: '2026-11-23',
       idempotencyKey: `idemp-full-step3-${invoiceId}`,
       allocations: [{ invoiceId, amount: 50.00 }]
     }
@@ -233,7 +233,7 @@ test('PostgreSQL Integration: Unallocated customer receipt correctly posted to a
       branchId: testBranchId,
       amount: 1500.00,
       cashAccountCode: '1101',
-      paymentDate: '2026-10-23',
+      paymentDate: '2026-11-23',
       idempotencyKey,
       referenceNumber: 'CUST-ADV-1500',
       note: 'دفعة مقدمة غير مخصصة على الحساب',
@@ -282,7 +282,7 @@ test('PostgreSQL Integration: Supplier payment and prepayment treatment using ac
     `INSERT INTO invoices
      (id, company_id, branch_id, partner_id, invoice_number, invoice_type, eta_document_type,
       invoice_date, total_sales_amount, subtotal, tax_amount, total_amount, payment_status, einvoice_status)
-     VALUES ($1, $2, $3, $4, $5, 'PURCHASE', 'I', '2026-10-23', 800.00, 800.00, 0.00, 800.00, 'CREDIT', 'VALID')`,
+     VALUES ($1, $2, $3, $4, $5, 'PURCHASE', 'I', '2026-11-23', 800.00, 800.00, 0.00, 800.00, 'CREDIT', 'VALID')`,
     [purInvoiceId, testCompanyId, testBranchId, testSupplierId, invoiceNumber]
   );
 
@@ -304,7 +304,7 @@ test('PostgreSQL Integration: Supplier payment and prepayment treatment using ac
       branchId: testBranchId,
       amount: 1200.00,
       cashAccountCode: '1102',
-      paymentDate: '2026-10-23',
+      paymentDate: '2026-11-23',
       idempotencyKey,
       referenceNumber: 'SUPP-CHK-1200',
       note: 'سداد فاتورة مورد مع دفعة مقدمة',
@@ -370,7 +370,7 @@ test('PostgreSQL Integration: Idempotency replays identical request and rejects 
     branchId: testBranchId,
     amount: 350.00,
     cashAccountCode: '1101',
-    paymentDate: '2026-10-23',
+    paymentDate: '2026-11-23',
     referenceNumber: 'REF-IDEMP-TEST',
     note: 'اختبار التكرار',
     idempotencyKey,
@@ -414,7 +414,7 @@ test('PostgreSQL Integration: Allocation exceeding remaining invoice balance is 
     `INSERT INTO invoices
      (id, company_id, branch_id, partner_id, invoice_number, invoice_type, eta_document_type,
       invoice_date, total_sales_amount, subtotal, tax_amount, total_amount, payment_status, einvoice_status)
-     VALUES ($1, $2, $3, $4, $5, 'SALES', 'I', '2026-10-23', 300.00, 300.00, 0.00, 300.00, 'CREDIT', 'VALID')`,
+     VALUES ($1, $2, $3, $4, $5, 'SALES', 'I', '2026-11-23', 300.00, 300.00, 0.00, 300.00, 'CREDIT', 'VALID')`,
     [invoiceId, testCompanyId, testBranchId, testCustomerId, invoiceNumber]
   );
 
@@ -428,7 +428,7 @@ test('PostgreSQL Integration: Allocation exceeding remaining invoice balance is 
       branchId: testBranchId,
       amount: 500.00,
       cashAccountCode: '1101',
-      paymentDate: '2026-10-23',
+      paymentDate: '2026-11-23',
       idempotencyKey,
       allocations: [{ invoiceId, amount: 450.00 }] // 450 > 300
     }
