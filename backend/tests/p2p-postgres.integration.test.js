@@ -5,7 +5,7 @@
  *
  * Exercises the genuine purchasingController and partnerPaymentsController against live PostgreSQL:
  * 1. Purchase Order Creation & Maker-Checker Independent Approval
- * 2. Partial and Full Goods Receipts (GRN), Weighted-Average Valuation, Stock Movements & GRNI (2106)
+ * 2. Partial and Full Goods Receipts (GRN), Weighted-Average Valuation, Stock Movements & GRNI (2108)
  * 3. Supplier Invoice 3-Way Matching, Document Verification & AP (2101) / Input VAT (1203) Recognition
  * 4. Supplier Payment Disbursement, Multi-Line Allocation & AP Subledger Reduction
  * 5. Inventory Integrity (Zero Double-Counting of Stock Quantities and Asset Valuation)
@@ -261,7 +261,7 @@ test('P2P Integration Scenario 2: Partial & Full Goods Receipt, Weighted-Average
   assert.equal(sm1.movement_type, 'IN');
   assert.equal(Number(sm1.quantity), 4.00);
 
-  // Verify journal entry for GRN-1: Dr 1104 (Inventory), Cr 2106 (GRNI)
+  // Verify journal entry for GRN-1: Dr 1104 (Inventory), Cr 2108 (GRNI)
   const je1Lines = (await queryDb(
     `SELECT coa.account_code, l.debit, l.credit
      FROM journal_entry_lines l
@@ -272,9 +272,9 @@ test('P2P Integration Scenario 2: Partial & Full Goods Receipt, Weighted-Average
   )).rows;
 
   const invLine1 = je1Lines.find((l) => l.account_code === '1104');
-  const grniLine1 = je1Lines.find((l) => l.account_code === '2106');
+  const grniLine1 = je1Lines.find((l) => l.account_code === '2108');
   assert.ok(invLine1 && Number(invLine1.debit) > 0, 'Inventory 1104 must be debited');
-  assert.ok(grniLine1 && Number(grniLine1.credit) === 80000.00, 'GRNI 2106 must be credited 80,000.00');
+  assert.ok(grniLine1 && Number(grniLine1.credit) === 80000.00, 'GRNI 2108 must be credited 80,000.00');
 
   const totalDebit1 = je1Lines.reduce((sum, l) => sum + Number(l.debit), 0);
   const totalCredit1 = je1Lines.reduce((sum, l) => sum + Number(l.credit), 0);
@@ -327,8 +327,8 @@ test('P2P Integration Scenario 2: Partial & Full Goods Receipt, Weighted-Average
     [grn2JeId]
   )).rows;
 
-  const grniLine2 = je2Lines.find((l) => l.account_code === '2106');
-  assert.ok(grniLine2 && Number(grniLine2.credit) === 120000.00, 'GRNI 2106 must be credited 120,000.00');
+  const grniLine2 = je2Lines.find((l) => l.account_code === '2108');
+  assert.ok(grniLine2 && Number(grniLine2.credit) === 120000.00, 'GRNI 2108 must be credited 120,000.00');
 
   const totalDebit2 = je2Lines.reduce((sum, l) => sum + Number(l.debit), 0);
   const totalCredit2 = je2Lines.reduce((sum, l) => sum + Number(l.credit), 0);
@@ -483,7 +483,7 @@ test('P2P Integration Scenario 3: Supplier Invoice 3-Way Match Submission, Indep
   assert.equal(Number(invTax.tax_amount), 14000.00);
   assert.equal(invTax.ledger_account_code, '1203', 'Input VAT must be mapped to account 1203');
 
-  // Verify Journal Entry: Dr 2106 (GRNI clearance), Dr 1203 (Input VAT), Cr 2101 (AP)
+  // Verify Journal Entry: Dr 2108 (GRNI clearance), Dr 1203 (Input VAT), Cr 2101 (AP)
   const matchJeLines = (await queryDb(
     `SELECT coa.account_code, l.debit, l.credit
      FROM journal_entry_lines l
@@ -495,9 +495,9 @@ test('P2P Integration Scenario 3: Supplier Invoice 3-Way Match Submission, Indep
 
   const vatLine = matchJeLines.find((l) => l.account_code === '1203');
   const apLine = matchJeLines.find((l) => l.account_code === '2101');
-  const grniLine = matchJeLines.find((l) => l.account_code === '2106');
+  const grniLine = matchJeLines.find((l) => l.account_code === '2108');
 
-  assert.ok(grniLine && Number(grniLine.debit) === 100000.00, 'GRNI 2106 must be debited 100,000.00 to clear GRNI');
+  assert.ok(grniLine && Number(grniLine.debit) === 100000.00, 'GRNI 2108 must be debited 100,000.00 to clear GRNI');
   assert.ok(vatLine && Number(vatLine.debit) === 14000.00, 'Recoverable Input VAT 1203 must be debited 14,000.00');
   assert.ok(apLine && Number(apLine.credit) === 114000.00, 'Accounts Payable 2101 must be credited 114,000.00');
 
