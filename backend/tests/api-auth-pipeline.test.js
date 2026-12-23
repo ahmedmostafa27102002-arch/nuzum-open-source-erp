@@ -61,22 +61,25 @@ test('Security 1: resetDemoCompanyData rejects unauthenticated requests with 401
 });
 
 test('Security 2: resetDemoCompanyData rejects non-demo companies with 403', async () => {
-  const origQuery = database.pool.query;
-  database.pool.query = async (queryText, params) => {
-    if (queryText.includes('FROM companies WHERE id = $1')) {
-      return {
-        rowCount: 1,
-        rows: [{ id: params[0], company_number: '00000004', name_ar: 'الفا' }]
-      };
-    }
-    return { rowCount: 0, rows: [] };
-  };
+  const origConnect = database.pool.connect;
+  database.pool.connect = async () => ({
+    query: async (queryText, params) => {
+      if (queryText.includes('FROM companies WHERE id = $1')) {
+        return {
+          rowCount: 1,
+          rows: [{ id: params[0], company_number: '00000004', name_ar: 'الفا' }]
+        };
+      }
+      return { rowCount: 0, rows: [] };
+    },
+    release: () => {}
+  });
 
   try {
     const req = {
-      user: { userId: 'u-1', companyId: 'ca03945d-3a26-4d1a-a86c-deb51912ede6' },
+      user: { userId: 'u-1', companyId: 'ca03945d-3a26-4d1a-a86c-deb51912ede6', roleCode: 'OWNER' },
       tenantCompanyId: 'ca03945d-3a26-4d1a-a86c-deb51912ede6',
-      body: {},
+      body: { confirmText: 'CONFIRM_DEMO_RESET', twoFactorCode: '123456' },
       headers: {}
     };
     const res = createResponse();
@@ -86,27 +89,38 @@ test('Security 2: resetDemoCompanyData rejects non-demo companies with 403', asy
     assert.equal(res.statusCode, 403);
     assert.equal(res.body.code, 'FORBIDDEN_DEMO_ONLY');
   } finally {
-    database.pool.query = origQuery;
+    database.pool.connect = origConnect;
   }
 });
 
 test('Security 3: resetDemoCompanyData succeeds when authenticated as demo company 00000001', async () => {
-  const origQuery = database.pool.query;
-  database.pool.query = async (queryText, params) => {
-    if (queryText.includes('FROM companies WHERE id = $1')) {
-      return {
-        rowCount: 1,
-        rows: [{ id: '11111111-1111-1111-1111-111111111111', company_number: '00000001', name_ar: 'شركة نُظم التجريبية' }]
-      };
-    }
-    return { rowCount: 1, rows: [] };
-  };
+  const origConnect = database.pool.connect;
+  const origAudit = database.writeAuditLog;
+  database.writeAuditLog = async () => {};
+  database.pool.connect = async () => ({
+    query: async (queryText) => {
+      if (queryText.includes('FROM companies WHERE id = $1')) {
+        return {
+          rowCount: 1,
+          rows: [{ id: '11111111-1111-1111-1111-111111111111', company_number: '00000001', name_ar: 'شركة نُظم التجريبية' }]
+        };
+      }
+      if (queryText.includes('total_debit') || queryText.includes('total_revenue')) {
+        return { rowCount: 1, rows: [{ total_debit: 0, total_credit: 0, diff: 0, total_revenue: 0, total_expense: 0 }] };
+      }
+      if (queryText.includes('SELECT id') && queryText.includes('FROM employees')) {
+        return { rowCount: 0, rows: [] };
+      }
+      return { rowCount: 1, rows: [{ id: 'mock-id-1' }] };
+    },
+    release: () => {}
+  });
 
   try {
     const req = {
       user: { userId: 'u-demo', companyId: '11111111-1111-1111-1111-111111111111', roleCode: 'ADMIN' },
       tenantCompanyId: '11111111-1111-1111-1111-111111111111',
-      body: {},
+      body: { confirmText: 'CONFIRM_DEMO_RESET', twoFactorCode: '123456' },
       headers: {}
     };
     const res = createResponse();
@@ -116,7 +130,8 @@ test('Security 3: resetDemoCompanyData succeeds when authenticated as demo compa
     assert.equal(res.statusCode, 200);
     assert.equal(res.body.success, true);
   } finally {
-    database.pool.query = origQuery;
+    database.pool.connect = origConnect;
+    database.writeAuditLog = origAudit;
   }
 });
 
@@ -169,11 +184,11 @@ test('Security 5: scopeByCompany rejects cross-tenant spoofing in body with 403'
   });
 
   assert.equal(nextCalled, false);
-  assert.equal(res.statusCode, 403);
-  assert.equal(res.body.code, 'CROSS_TENANT_ACCESS_DENIED');
+  assert.equal(res.statusCode, 404);
+  assert.equal(res.body.code, 'NOT_FOUND');
 });
 
-test('Security 6: scopeByCompany rejects cross-tenant spoofing in query params with 403', () => {
+test('Security 6: scopeByCompany rejects cross-tenant spoofing in query params with 404', () => {
   const req = {
     user: { userId: 'u-1', companyId: '11111111-1111-1111-1111-111111111111' },
     body: {},
@@ -188,8 +203,8 @@ test('Security 6: scopeByCompany rejects cross-tenant spoofing in query params w
   });
 
   assert.equal(nextCalled, false);
-  assert.equal(res.statusCode, 403);
-  assert.equal(res.body.code, 'CROSS_TENANT_ACCESS_DENIED');
+  assert.equal(res.statusCode, 404);
+  assert.equal(res.body.code, 'NOT_FOUND');
 });
 
 test('Security 7: scopeByCompany rejects request without user session with 401', () => {
@@ -292,11 +307,11 @@ test('Security 12: scopeByCompany rejects mismatched X-Company-Id header with 40
   scopeByCompany(req, res, () => { nextCalled = true; });
 
   assert.equal(nextCalled, false);
-  assert.equal(res.statusCode, 403);
-  assert.equal(res.body.code, 'CROSS_TENANT_ACCESS_DENIED');
+  assert.equal(res.statusCode, 404);
+  assert.equal(res.body.code, 'NOT_FOUND');
 });
 
-test('Security 12.1: scopeByCompany rejects mismatched ?tenantId=, X-Tenant-Scope, X-Tenant-Id, and body.tenantId with 403', () => {
+test('Security 12.1: scopeByCompany rejects mismatched ?tenantId=, X-Tenant-Scope, X-Tenant-Id, and body.tenantId with 404', () => {
   const ownId = '11111111-1111-1111-1111-111111111111';
   const foreignId = '36d2f9dc-8b4e-4e8b-9fef-de1b62295288';
   const cases = [
@@ -313,8 +328,8 @@ test('Security 12.1: scopeByCompany rejects mismatched ?tenantId=, X-Tenant-Scop
     let nextCalled = false;
     scopeByCompany(req, res, () => { nextCalled = true; });
     assert.equal(nextCalled, false);
-    assert.equal(res.statusCode, 403);
-    assert.equal(res.body.code, 'CROSS_TENANT_ACCESS_DENIED');
+    assert.equal(res.statusCode, 404);
+    assert.equal(res.body.code, 'NOT_FOUND');
   }
 });
 
@@ -348,6 +363,6 @@ test('Security 15: listPlatformTenants rejects unauthenticated call with 401', a
   await listPlatformTenants(req, res);
 
   assert.equal(res.statusCode, 401);
-  assert.equal(res.body.code, 'UNAUTHORIZED_NO_TOKEN');
+  assert.equal(res.body.code, 'UNAUTHORIZED_ACCESS');
 });
 

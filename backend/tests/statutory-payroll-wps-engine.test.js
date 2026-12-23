@@ -201,7 +201,7 @@ test('previewStatutoryMonthlyPayroll aggregates earnings, statutory deductions, 
 
   const { previewStatutoryMonthlyPayroll } = loadController();
   const req = {
-    user: { userId: 'u1', companyId },
+    user: { userId: 'u1', companyId, roleCode: 'CFO' },
     body: { monthLabel: '2026-11' }
   };
   const res = createResponse();
@@ -320,7 +320,7 @@ test('approveAndPostStatutoryMonthlyPayroll posts balanced journal, updates loan
 
   const { approveAndPostStatutoryMonthlyPayroll } = loadController();
   const req = {
-    user: { userId: '11111111-1111-4111-8111-111111111111', companyId, roleCode: 'FIN_DIRECTOR' },
+    user: { userId: '11111111-1111-4111-8111-111111111111', companyId, roleCode: 'CFO' },
     body: { monthLabel: '2026-11', disbursementAccountCode: '1102' }
   };
   const res = createResponse();
@@ -397,7 +397,7 @@ test('exportWpsSifFile returns valid SIF text and CSV formats', async () => {
 
   // Test SIF format (text/plain)
   const reqSif = {
-    user: { userId: 'u1', companyId },
+    user: { userId: 'u1', companyId, roleCode: 'CFO' },
     query: { month: '2026-11', format: 'txt' }
   };
   const resSif = createResponse();
@@ -409,7 +409,7 @@ test('exportWpsSifFile returns valid SIF text and CSV formats', async () => {
 
   // Test CSV format
   const reqCsv = {
-    user: { userId: 'u1', companyId },
+    user: { userId: 'u1', companyId, roleCode: 'CFO' },
     query: { month: '2026-11', format: 'csv' }
   };
   const resCsv = createResponse();
@@ -515,7 +515,7 @@ test('posHrController.bulkCreateEmployees inserts employees in batch with transa
 
   // 1. استدعاء بدون مصفوفة موظفين يجب أن يرفض بـ 400
   const reqEmpty = {
-    user: { userId: 'u1', companyId, branchId, roleCode: 'ADMIN' },
+    user: { userId: 'u1', companyId, branchId, roleCode: 'HR_MANAGER' },
     body: { employees: [] }
   };
   const resEmpty = createResponse();
@@ -524,7 +524,7 @@ test('posHrController.bulkCreateEmployees inserts employees in batch with transa
 
   // 2. استدعاء مع 3 موظفين يجب أن ينفذ 3 عمليات إدراج ويرجع 201
   const reqValid = {
-    user: { userId: 'u1', companyId, branchId, roleCode: 'ADMIN' },
+    user: { userId: 'u1', companyId, branchId, roleCode: 'HR_MANAGER' },
     body: {
       employees: [
         { empCode: 'DS-001', fullName: 'م. طارق المنشاوي', jobTitle: 'مدير مشروع', baseSalary: 25000, branch: 'BR-CAI' },

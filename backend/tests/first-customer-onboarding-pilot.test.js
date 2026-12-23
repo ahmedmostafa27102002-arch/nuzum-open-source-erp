@@ -170,7 +170,7 @@ test('Pilot 3: Multi-Tenant Login Isolation requires companyNumber and isolates 
   for (const badRef of [undefined, '', '   ', null]) {
     const body = { username: 'shared_admin', password: 'PassCompanyA@123' };
     if (badRef !== undefined) body.companyNumber = badRef;
-    const req = { body, headers: {} };
+    const req = { path: '/api/v1/auth/login', body, headers: {}, ip: '127.0.0.1', socket: { remoteAddress: '127.0.0.1' } };
     const res = createResponse();
     await login(req, res);
     assert.equal(res.statusCode, 400, `Expected 400 for companyNumber=${JSON.stringify(badRef)}`);
@@ -180,13 +180,13 @@ test('Pilot 3: Multi-Tenant Login Isolation requires companyNumber and isolates 
   // 2. Same username in Company 00000001 with Company B password MUST fail with 401
   const resCross = createResponse();
   resCross.cookie = () => {};
-  await login({ body: { companyNumber: '00000001', username: 'shared_admin', password: 'PassCompanyB@456' }, headers: {} }, resCross);
+  await login({ path: '/api/v1/auth/login', body: { companyNumber: '00000001', username: 'shared_admin', password: 'PassCompanyB@456' }, headers: {}, ip: '127.0.0.1', socket: { remoteAddress: '127.0.0.1' } }, resCross);
   assert.equal(resCross.statusCode, 401);
 
   // 3. Same username in Company 00000002 with Company B password resolves strictly to Company B
   const resB = createResponse();
   resB.cookie = () => {};
-  await login({ body: { companyNumber: '00000002', username: 'shared_admin', password: 'PassCompanyB@456' }, headers: {} }, resB);
+  await login({ path: '/api/v1/auth/login', body: { companyNumber: '00000002', username: 'shared_admin', password: 'PassCompanyB@456' }, headers: {}, ip: '127.0.0.1', socket: { remoteAddress: '127.0.0.1' } }, resB);
   assert.equal(resB.statusCode, 200);
   assert.equal(resB.body.user.companyId, companyB);
   assert.equal(resB.body.user.companyNumber, '00000002');

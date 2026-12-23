@@ -89,7 +89,10 @@ test('RFP Scenario 2: Progressive Cumulative Claim #3 generates 100% balanced jo
           return { rows: [{ id: 'je-clm-003' }] };
         }
         if (trimmed.includes('INSERT INTO journal_entry_lines')) {
-          return { rows: [{ id: 'line-' + executedQueries.length }] };
+          return { rows: [{ id: 'line-' + executedQueries.length }], rowCount: (trimmed.match(/\$1::uuid/g) || []).length || 1 };
+        }
+        if (trimmed.includes('UPDATE chart_of_accounts')) {
+          return { rows: [], rowCount: (trimmed.match(/::text,/g) || []).length || 1 };
         }
         if (trimmed.includes('INSERT INTO project_progress_claims')) {
           return {
@@ -199,7 +202,10 @@ test('RFP Scenario 1: Industrial Transformation Order with Scrap Credit Recovery
         }
         if (trimmed.includes('INSERT INTO journal_entry_lines')) {
           executedLines.push(params);
-          return { rows: [{ id: 'line-' + executedLines.length }] };
+          return { rows: [{ id: 'line-' + executedLines.length }], rowCount: (trimmed.match(/\$1::uuid/g) || []).length || 1 };
+        }
+        if (trimmed.includes('UPDATE chart_of_accounts')) {
+          return { rows: [], rowCount: (trimmed.match(/::text,/g) || []).length || 1 };
         }
         return { rows: [] };
       }
@@ -393,7 +399,7 @@ test('Kernel Balance Enforcement: Rejects unbalanced claim journal entry and pre
   const res = createResponse();
   await createProgressiveClaim(req, res);
 
-  assert.equal(res.statusCode, 500);
+  assert.equal(res.statusCode, 400);
   assert.equal(res.body.success, false);
   assert.match(res.body.error, /UNBALANCED_JOURNAL_ENTRY/);
 });
@@ -446,10 +452,10 @@ test('Cleopatra Group Benchmark (CLEO-RFP-2026/04): Multi-grade ceramic batch yi
           return { rows: [] };
         }
         if (sql.includes('INSERT INTO journal_entry_lines')) {
-          return { rowCount: 1, rows: [] };
+          return { rowCount: (sql.match(/\$1::uuid/g) || []).length || 1, rows: [] };
         }
         if (sql.includes('UPDATE chart_of_accounts')) {
-          return { rowCount: 1, rows: [] };
+          return { rowCount: (sql.match(/::text,/g) || []).length || 1, rows: [] };
         }
         return { rowCount: 0, rows: [] };
       }

@@ -297,6 +297,12 @@ test('Advanced WMS: cycle count surplus variance posts balanced GL journal entry
       if (sql.includes('INSERT INTO journal_entries') || sql.includes('INSERT INTO accounting_entries')) {
         return { rows: [{ id: 'entry-surplus-uuid', entry_number: 'JV-WMS-CC-001' }] };
       }
+      if (sql.includes('INSERT INTO journal_entry_lines')) {
+        return { rows: [], rowCount: (sql.match(/\$1::uuid/g) || []).length || 2 };
+      }
+      if (sql.includes('UPDATE chart_of_accounts')) {
+        return { rows: [], rowCount: (sql.match(/::text,/g) || []).length || 2 };
+      }
       return { rows: [] };
     }
   };
@@ -357,6 +363,12 @@ test('Advanced WMS: cycle count shortage variance posts balanced GL journal entr
       }
       if (sql.includes('INSERT INTO journal_entries') || sql.includes('INSERT INTO accounting_entries')) {
         return { rows: [{ id: 'entry-shortage-uuid', entry_number: 'JV-WMS-CC-002' }] };
+      }
+      if (sql.includes('INSERT INTO journal_entry_lines')) {
+        return { rows: [], rowCount: (sql.match(/\$1::uuid/g) || []).length || 2 };
+      }
+      if (sql.includes('UPDATE chart_of_accounts')) {
+        return { rows: [], rowCount: (sql.match(/::text,/g) || []).length || 2 };
       }
       return { rows: [] };
     }

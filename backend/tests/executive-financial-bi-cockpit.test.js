@@ -176,7 +176,16 @@ test('Executive BI: evaluateCovenantAlerts detects liquidity drop, high DSO and 
 });
 
 test('Executive BI Controller: getExecutiveBiCockpit returns HTTP 200 with full financial dashboard', async () => {
-  mockQueryRows = []; // triggers standard baseline demonstration
+  mockQueryRows = [
+    { account_code: '1101', name_ar: 'النقدية', account_type: 'ASSET', total_debit: 250000, total_credit: 0 },
+    { account_code: '1103', name_ar: 'العملاء', account_type: 'ASSET', total_debit: 120000, total_credit: 0 },
+    { account_code: '1104', name_ar: 'المخزون', account_type: 'ASSET', total_debit: 80000, total_credit: 0 },
+    { account_code: '2101', name_ar: 'الموردون', account_type: 'LIABILITY', total_debit: 0, total_credit: 100000 },
+    { account_code: '3101', name_ar: 'رأس المال', account_type: 'EQUITY', total_debit: 0, total_credit: 250000 },
+    { account_code: '4101', name_ar: 'المبيعات', account_type: 'REVENUE', total_debit: 0, total_credit: 500000 },
+    { account_code: '5101', name_ar: 'تكلفة المبيعات', account_type: 'EXPENSE', total_debit: 300000, total_credit: 0 },
+    { account_code: '5102', name_ar: 'مصروفات التشغيل', account_type: 'EXPENSE', total_debit: 100000, total_credit: 0 }
+  ];
 
   let responseData = null;
   let responseStatus = null;
@@ -193,7 +202,7 @@ test('Executive BI Controller: getExecutiveBiCockpit returns HTTP 200 with full 
   };
 
   const req = {
-    user: { id: 'usr-1', companyId: 'comp-101' }
+    user: { id: 'usr-1', companyId: 'comp-101', roleCode: 'CFO' }
   };
 
   await getExecutiveBiCockpit(req, res);
@@ -236,7 +245,16 @@ test('Executive BI Controller: getWorkingCapitalAnalytics returns HTTP 200 with 
 });
 
 test('Executive BI Controller: simulateFinancialScenario performs stress test and calculates variance', async () => {
-  mockQueryRows = [];
+  mockQueryRows = [
+    { account_code: '1101', name_ar: 'النقدية', account_type: 'ASSET', total_debit: 250000, total_credit: 0 },
+    { account_code: '1103', name_ar: 'العملاء', account_type: 'ASSET', total_debit: 120000, total_credit: 0 },
+    { account_code: '1104', name_ar: 'المخزون', account_type: 'ASSET', total_debit: 80000, total_credit: 0 },
+    { account_code: '2101', name_ar: 'الموردون', account_type: 'LIABILITY', total_debit: 0, total_credit: 100000 },
+    { account_code: '3101', name_ar: 'رأس المال', account_type: 'EQUITY', total_debit: 0, total_credit: 250000 },
+    { account_code: '4101', name_ar: 'المبيعات', account_type: 'REVENUE', total_debit: 0, total_credit: 500000 },
+    { account_code: '5101', name_ar: 'تكلفة المبيعات', account_type: 'EXPENSE', total_debit: 300000, total_credit: 0 },
+    { account_code: '5102', name_ar: 'مصروفات التشغيل', account_type: 'EXPENSE', total_debit: 100000, total_credit: 0 }
+  ];
 
   let responseData = null;
   let responseStatus = null;
@@ -253,7 +271,7 @@ test('Executive BI Controller: simulateFinancialScenario performs stress test an
   };
 
   const req = {
-    user: { id: 'usr-1', companyId: 'comp-101' },
+    user: { id: 'usr-1', companyId: 'comp-101', roleCode: 'CFO' },
     body: {
       revenueDeltaPct: -15, // 15% revenue drop
       cogsDeltaPct: 10,     // 10% cost increase

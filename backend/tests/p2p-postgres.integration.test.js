@@ -128,7 +128,7 @@ test('P2P Integration Scenario 1: Purchase Order Creation, Maker-Checker Enforce
   const resCreate = mockResponse();
   await createPurchaseOrder(reqCreate, resCreate);
 
-  assert.equal(resCreate.statusCode, 202, `Expected 202 Created but received ${resCreate.statusCode}: ${JSON.stringify(resCreate.body)}`);
+  assert.equal(resCreate.statusCode, 201, `Expected 201 Created but received ${resCreate.statusCode}: ${JSON.stringify(resCreate.body)}`);
   assert.equal(resCreate.body.status, 'PENDING_APPROVAL');
   assert.equal(resCreate.body.orderTotal, 228000.00); // 10 * 20,000 = 200,000 + 14% = 228,000
   const poId = resCreate.body.purchaseOrderId;
@@ -405,7 +405,7 @@ test('P2P Integration Scenario 3: Supplier Invoice 3-Way Match Submission, Indep
   const resMatch = mockResponse();
   await submitSupplierInvoiceMatch(reqMatch, resMatch);
 
-  assert.equal(resMatch.statusCode, 202);
+  assert.equal(resMatch.statusCode, 201);
   assert.equal(resMatch.body.status, 'PENDING_VERIFICATION');
   assert.equal(resMatch.body.subtotal, 100000.00);
   assert.equal(resMatch.body.taxAmount, 14000.00);

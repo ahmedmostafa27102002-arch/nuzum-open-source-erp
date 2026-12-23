@@ -109,7 +109,7 @@ test('Purchasing Orders Hydration: listPurchaseOrders executes without SQL 42803
   };
   const resCreate = mockResponse();
   await createPurchaseOrder(reqCreate, resCreate);
-  assert.equal(resCreate.statusCode, 202);
+  assert.equal(resCreate.statusCode, 201);
   const poId = resCreate.body.purchaseOrderId;
 
   // 3. Approve Purchase Order (Maker-Checker with distinct user)
@@ -158,7 +158,7 @@ test('Purchasing Orders Hydration: listPurchaseOrders executes without SQL 42803
   };
   const resMatch = mockResponse();
   await submitSupplierInvoiceMatch(reqMatch, resMatch);
-  assert.equal(resMatch.statusCode, 202);
+  assert.equal(resMatch.statusCode, 201);
 
   // 6. Call listPurchaseOrders across company
   const reqListAll = {

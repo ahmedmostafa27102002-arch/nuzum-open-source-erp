@@ -44,9 +44,9 @@ test('Biometric Punches Import & Daily Attendance: imports punches with deduplic
   const reqUser = {
     userId: 'u-hr-1',
     companyId: 'comp-hr-10',
-    branchId: 'br-cai',
+    branchId: '22222222-2222-4222-8222-222222222201',
     fullName: 'مسؤول الموارد البشرية',
-    roleCode: 'ADMIN'
+    roleCode: 'OWNER'
   };
 
   const empId = 'a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d';
@@ -348,9 +348,9 @@ test('Monthly EOSB Gratuity Provision: calculates active employees accrual and p
   const reqUser = {
     userId: 'u-hr-3',
     companyId: 'comp-hr-30',
-    branchId: 'br-cai',
+    branchId: '22222222-2222-4222-8222-222222222201',
     fullName: 'المدير المالي',
-    roleCode: 'ADMIN'
+    roleCode: 'OWNER'
   };
 
   let postedJournal = null;
@@ -424,9 +424,9 @@ test('Final EOSB Settlement: calculates statutory gratuity, offsets active emplo
   const reqUser = {
     userId: 'u-hr-4',
     companyId: 'comp-hr-40',
-    branchId: 'br-cai',
+    branchId: '22222222-2222-4222-8222-222222222201',
     fullName: 'المدير المالي',
-    roleCode: 'ADMIN'
+    roleCode: 'OWNER'
   };
 
   const empId = 'c3d4e5f6-a7b8-9c0d-1e2f-3a4b5c6d7e8f';

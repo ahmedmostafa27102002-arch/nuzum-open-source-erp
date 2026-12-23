@@ -56,7 +56,7 @@ test('HR PostgreSQL Integration: imports 1000 employees and persists them in one
       userId,
       companyId,
       branchId,
-      roleCode: 'ADMIN',
+      roleCode: 'HR_MANAGER',
       fullName: 'مدير اختبار الاستيراد'
     },
     body: { employees }

@@ -41,7 +41,7 @@ afterEach(() => {
 test('createEmployeeLoan rejects invalid employee UUID, zero/negative amount, and invalid installments', async () => {
   const { createEmployeeLoan } = loadController();
   const req = {
-    user: { userId: '11111111-1111-4111-8111-111111111111', companyId: '22222222-2222-4222-8222-222222222222' },
+    user: { userId: '11111111-1111-4111-8111-111111111111', companyId: '22222222-2222-4222-8222-222222222222', roleCode: 'CFO' },
     body: { employeeId: 'invalid-uuid', loanAmount: 10000, installmentsCount: 5 }
   };
   const res = createResponse();
@@ -127,7 +127,7 @@ test('createEmployeeLoan calculates installments with zero rounding drift and po
 
   // Test amount $10,000 on 3 installments -> $3333.33, $3333.33, $3333.34 = $10,000.00 exactly!
   const req = {
-    user: { userId: '11111111-1111-4111-8111-111111111111', companyId },
+    user: { userId: '11111111-1111-4111-8111-111111111111', companyId, roleCode: 'CFO' },
     body: {
       employeeId,
       loanAmount: 10000,
@@ -178,7 +178,7 @@ test('createEmployeeLoan rejects creating a new loan if employee already has an 
 
   const { createEmployeeLoan } = loadController();
   const req = {
-    user: { userId: '11111111-1111-4111-8111-111111111111', companyId },
+    user: { userId: '11111111-1111-4111-8111-111111111111', companyId, roleCode: 'CFO' },
     body: { employeeId, loanAmount: 5000, installmentsCount: 5 }
   };
   const res = createResponse();
@@ -220,7 +220,7 @@ test('previewMonthlyPayroll accurately matches due loan installments and calcula
 
   const { previewMonthlyPayroll } = loadController();
   const req = {
-    user: { userId: 'user-1', companyId },
+    user: { userId: 'user-1', companyId, roleCode: 'CFO' },
     body: { monthLabel: '2026-11' }
   };
   const res = createResponse();
@@ -299,7 +299,7 @@ test('approveAndPostMonthlyPayroll updates loan installments, decrements balance
 
   const { approveAndPostMonthlyPayroll } = loadController();
   const req = {
-    user: { userId: '11111111-1111-4111-8111-111111111111', companyId },
+    user: { userId: '11111111-1111-4111-8111-111111111111', companyId, roleCode: 'CFO' },
     body: { monthLabel: '2026-11', disbursementAccountCode: '1102' }
   };
   const res = createResponse();
@@ -341,7 +341,7 @@ test('approveAndPostMonthlyPayroll rejects duplicate posting of the same month',
 
   const { approveAndPostMonthlyPayroll } = loadController();
   const req = {
-    user: { userId: 'user-1', companyId },
+    user: { userId: 'user-1', companyId, roleCode: 'CFO' },
     body: { monthLabel: '2026-11' }
   };
   const res = createResponse();
