@@ -655,7 +655,7 @@ DECLARE
     tbl TEXT;
     tenant_tables TEXT[] := ARRAY[
         'branches', 'tenant_licenses', 'roles', 'users', 'user_sessions', 'audit_logs',
-        'chart_of_accounts', 'journal_entries', 'accounting_entries', 'journal_lines', 'journal_entry_lines', 'companies', 'warehouses', 'products', 'stock_movements',
+        'chart_of_accounts', 'journal_entries', 'accounting_entries', 'journal_lines', 'warehouses', 'products', 'stock_movements',
         'partners', 'invoices', 'employees', 'contracting_projects', 'real_estate_units', 'fixed_assets'
     ];
 BEGIN

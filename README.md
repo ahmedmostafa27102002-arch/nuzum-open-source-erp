@@ -1,6 +1,8 @@
 # نُظُم ERP (Nuzum Open-Source ERP v4.0)
 
+[![Quality and Security Gate](https://github.com/ahmedmostafa27102002-arch/nuzum-open-source-erp/actions/workflows/quality-security.yml/badge.svg)](https://github.com/ahmedmostafa27102002-arch/nuzum-open-source-erp/actions/workflows/quality-security.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-emerald.svg)](LICENSE)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Vercel-black.svg)](https://nuzum-cloud-erp.vercel.app)
 
 نظام **ERP مفتوح المصدر بالكامل** (برخصة **MIT**) لإدارة الشركات والمحاسبة العامة والمخازن ونقاط البيع والموارد البشرية والتصنيع والفاتورة الإلكترونية — مبني بـ **Node.js + TypeScript + PostgreSQL** بواجهة عربية كاملة (**RTL**) ومتاح للجميع للاستخدام والتعديل والاستضافة الذاتية مجانًا وبلا أي قيود.
 
