@@ -51,6 +51,10 @@ SET company_id = je.company_id
 FROM journal_entries je
 WHERE jel.journal_entry_id = je.id AND jel.company_id IS NULL;
 
+-- تفريغ أحداث الزناد المؤجلة (trg_check_journal_balance) قبل تعديل خصائص الجدول عبر ALTER TABLE
+SET CONSTRAINTS ALL IMMEDIATE;
+SET CONSTRAINTS ALL DEFERRED;
+
 -- دالة زناد (Trigger) لضبط company_id تلقائياً عند أي إدراج جديد حتى لو لم يمرره الاستعلام
 CREATE OR REPLACE FUNCTION trg_set_journal_entry_lines_company_id()
 RETURNS TRIGGER AS $$
