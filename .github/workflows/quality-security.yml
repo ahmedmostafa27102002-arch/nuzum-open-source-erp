@@ -113,6 +113,8 @@ jobs:
           JWT_SECRET: ci-production-jwt-secret-012345678901234567
           SUPER_ADMIN_SECRET: ci-production-super-admin-secret-012345678901234567
           APP_DB_PASSWORD: ci-production-app-db-password-012345678901234567
+          TAX_CREDENTIALS_ENCRYPTION_KEY: ci-production-tax-encryption-key-0123456789
+          FRONTEND_ORIGIN: http://127.0.0.1:4101
           AUTO_RUN_MIGRATIONS: 'true'
           COOKIE_SECURE: 'true'
           PORT: 4101
